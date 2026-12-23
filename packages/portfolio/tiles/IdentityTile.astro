@@ -1,17 +1,23 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { BrandIcon, withBase } from '@terrazzo/ui'
 import BentoTile from './BentoTile.astro'
 import type { Identity } from '../types.ts'
 
 type Props = Identity
 
-const { eyebrow, name, statement, primary, secondary, location, meta } =
-  Astro.props
-const escape = (value: string) =>
-  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-// One word per line, then an accent dot. Built as a string so no whitespace
-// sneaks in between the last word and the dot.
-const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
+const {
+  eyebrow,
+  avatar,
+  avatarAlt,
+  name,
+  role,
+  socials,
+  statement,
+  primary,
+  secondary,
+  location,
+  meta,
+} = Astro.props
 ---
 
 <BentoTile
@@ -22,8 +28,44 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
   label="Introduction"
 >
   <div class="identity-copy">
-    <p class="bento-label bento-wake bento-wake-label">{eyebrow}</p>
-    <h1 class="bento-wake bento-wake-title" set:html={nameHtml} />
+    {eyebrow && (
+      <p class="bento-label bento-wake bento-wake-label identity-eyebrow">
+        {eyebrow}
+      </p>
+    )}
+    <div class="identity-header">
+      <div class="identity-avatar">
+        <img
+          src={withBase(avatar)}
+          alt={avatarAlt}
+          width="96"
+          height="96"
+          loading="eager"
+          decoding="async"
+          class="h-full w-full object-cover object-center"
+        />
+      </div>
+      <div class="identity-info">
+        <h1 class="bento-wake bento-wake-title">
+          {name}<span>.</span>
+        </h1>
+        <p class="identity-role">{role}</p>
+        <div class="identity-socials">
+          {socials.map((social) => (
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={social.label}
+              title={social.label}
+              class="social-link"
+            >
+              <BrandIcon name={social.brand} class="size-4" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
     <p class="identity-description">{statement}</p>
     <div class="identity-actions">
       <a
@@ -41,13 +83,15 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
         {secondary.label} <span aria-hidden="true">→</span>
       </a>
     </div>
-    <a
-      class="identity-location bento-wake bento-wake-fade"
-      style="--wake-delay: 120ms"
-      href={withBase(location.href)}
-    >
-      {location.label}
-    </a>
+    {location && (
+      <a
+        class="identity-location bento-wake bento-wake-fade"
+        style="--wake-delay: 120ms"
+        href={withBase(location.href)}
+      >
+        {location.label}
+      </a>
+    )}
   </div>
   <dl class="identity-meta">
     {meta.map((item, i) => (
@@ -69,25 +113,80 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
     padding: 34px 34px 28px;
     min-width: 0;
   }
+  .identity-eyebrow {
+    margin-bottom: 18px;
+  }
+  .identity-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .identity-avatar {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border-radius: 9999px;
+    overflow: hidden;
+    border: 2px solid hsl(var(--border));
+    background: #e8dccb;
+  }
+  .identity-info {
+    min-width: 0;
+  }
   h1 {
-    font-size: clamp(48px, 5.5vw, 72px);
-    line-height: 1.05;
-    letter-spacing: -0.065em;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
     font-weight: 600;
-    margin: 20px 0 16px;
+    margin: 0;
     text-wrap: balance;
   }
   .bento-wake-title {
-    letter-spacing: -0.065em;
+    letter-spacing: -0.035em;
   }
   :global(.identity-tile:hover) .bento-wake-title {
-    letter-spacing: -0.075em;
+    letter-spacing: -0.045em;
     color: inherit;
   }
   :global(.identity-tile:hover) .bento-wake-title :global(span) {
     color: hsl(var(--primary));
   }
+  .identity-role {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+  }
+  .identity-socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary) / 0.55);
+    color: hsl(var(--foreground));
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .social-link:hover {
+    border-color: hsl(var(--primary) / 0.5);
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+    transform: translateY(-1px);
+  }
   .identity-description {
+    margin-top: 24px;
     color: hsl(var(--muted-foreground));
     font-size: 1rem;
     line-height: 1.7;
@@ -151,7 +250,8 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
   }
   .identity-meta {
     display: flex;
-    gap: 38px;
+    flex-wrap: wrap;
+    gap: 16px 38px;
     border-top: 1px solid hsl(var(--border));
     padding: 20px 34px;
   }
@@ -177,15 +277,19 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
     .identity-copy {
       padding: 26px;
     }
-    h1 {
-      font-size: 2.75rem;
+    .identity-header {
+      gap: 16px;
+    }
+    .identity-avatar {
+      width: 76px;
+      height: 76px;
     }
     .identity-description {
       max-width: none;
     }
     .identity-meta {
       padding: 20px 26px;
-      gap: 24px;
+      gap: 16px 24px;
     }
   }
 </style>

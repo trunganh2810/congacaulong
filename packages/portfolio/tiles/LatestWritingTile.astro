@@ -1,0 +1,118 @@
+---
+import { withBase } from '@terrazzo/ui'
+import BentoTile from './BentoTile.astro'
+import type { WritingItem } from '../types.ts'
+
+interface Props {
+  posts: WritingItem[]
+  href: string
+  title?: string
+  action?: string
+}
+
+const {
+  posts,
+  href,
+  title = 'Latest writing',
+  action = 'All posts',
+} = Astro.props
+---
+
+<BentoTile
+  tile="writing"
+  as="section"
+  class="order-6 col-span-1 flex min-h-[260px] flex-col justify-between p-5 sm:p-6 lg:order-6 lg:col-span-6"
+  delay={200}
+  label={title}
+>
+  <div>
+    <h2 class="bento-wake bento-wake-title text-base font-semibold tracking-tight">
+      {title}
+    </h2>
+
+    {posts.length === 0 ? (
+      <p class="text-muted-foreground mt-5 text-sm">
+        New articles coming soon.
+      </p>
+    ) : (
+      <ol class="writing-timeline mt-5">
+        {posts.map((post, i) => (
+          <li
+            class="writing-entry bento-wake bento-wake-x"
+            style={`--wake-delay: ${i * 50}ms`}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <time class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide">
+                {post.date}
+              </time>
+              <span class="text-muted-foreground shrink-0 font-mono text-[0.65rem] leading-4 tracking-wide">
+                {post.readingTime}
+              </span>
+            </div>
+            <a
+              href={withBase(post.href)}
+              class="group/post focus-visible:ring-ring mt-1 block rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span class="text-foreground group-hover/post:text-primary block truncate text-sm font-medium tracking-tight transition-colors sm:text-base">
+                {post.title}
+              </span>
+              <span class="text-muted-foreground mt-0.5 line-clamp-1 block text-xs leading-relaxed">
+                {post.description}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+
+  <a
+    href={withBase(href)}
+    class="bento-arrow text-foreground hover:text-primary bento-wake bento-wake-x mt-5 self-start"
+    style="--wake-delay: 60ms"
+  >
+    {action}
+    <span aria-hidden="true">→</span>
+  </a>
+</BentoTile>
+
+<style>
+  .writing-entry {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 22px 22px;
+  }
+  .writing-entry::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: -8px;
+    width: 1px;
+    background: hsl(var(--border));
+  }
+  .writing-entry::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+  }
+  :global(.bento-tile:hover) .writing-entry::after {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+  }
+  .writing-entry:last-child {
+    padding-bottom: 0;
+  }
+  .writing-entry:last-child::before {
+    display: none;
+  }
+</style>

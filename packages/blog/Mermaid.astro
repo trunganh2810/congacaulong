@@ -375,18 +375,6 @@
 
   run()
 
-  let theme = document.documentElement.classList.contains('dark')
-  const observer = new MutationObserver(() => {
-    const next = document.documentElement.classList.contains('dark')
-    if (next === theme) return
-    theme = next
-    run()
-  })
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class'],
-  })
-
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.remove('mermaid-lock')
     frames.disconnect()

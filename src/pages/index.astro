@@ -4,45 +4,40 @@ import { getCollection } from 'astro:content'
 import {
   formatPostDate,
   formatReadingTime,
-  getFeaturedJournal,
   isListedPost,
   toBlogPostSummary,
 } from '@terrazzo/blog'
 import {
-  BuildLogTile,
-  BuildingTile,
-  ContactTile,
   ExperimentsTile,
   FeaturedTile,
   IdentityTile,
+  LatestWritingTile,
   LifeTile,
-  NotesTile,
   NowTile,
   StackTile,
-  ToolsTile,
-  WorkTile,
-  buildLog,
 } from '@terrazzo/portfolio'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { PAGES, SITE } from '../config.ts'
-import { EXPERIMENTS } from '../data/experiments.ts'
+import { SITE } from '../config.ts'
 import {
-  BUILDING,
-  CONTACT,
   FEATURED,
   IDENTITY,
   LIFE,
   NOW,
-  SELECTED_WORK,
   STACK,
-  TOOLS,
+  WORK_COMPANIES,
 } from '../data/home.ts'
-import { ROLES } from '../data/work.ts'
 
 const posts = (await getCollection('blog', isListedPost))
   .map(toBlogPostSummary)
   .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
-const latest = getFeaturedJournal(posts)
+const latestPosts = posts.slice(0, 3).map((post) => ({
+  title: post.title,
+  description: post.description,
+  href: post.href,
+  date: formatPostDate(post.pubDate),
+  readingTime: formatReadingTime(post.readingTime),
+  tags: post.tags.slice(0, 2),
+}))
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
@@ -51,34 +46,20 @@ const latest = getFeaturedJournal(posts)
       <IdentityTile {...IDENTITY} />
       <NowTile {...NOW} />
       <FeaturedTile {...FEATURED} />
-      <BuildingTile {...BUILDING} />
-      <ExperimentsTile items={EXPERIMENTS} href={withBase('/experiments/')} />
+      <ExperimentsTile
+        title="Work"
+        action="Browse work"
+        items={WORK_COMPANIES}
+        href={withBase('/work/')}
+      />
       <StackTile items={STACK} />
-      <ToolsTile {...TOOLS} />
-      {latest ? (
-        <NotesTile
-          eyebrow={PAGES.blog.title}
-          title={latest.title}
-          description={latest.description}
-          href={latest.href}
-          tags={latest.tags}
-          meta={`${formatPostDate(latest.pubDate)} · ${formatReadingTime(latest.readingTime)}`}
-          action={latest.isSeries ? 'Read series' : 'Read note'}
-        />
-      ) : (
-        <NotesTile
-          eyebrow={PAGES.blog.title}
-          title="Journal coming soon"
-          description="No posts yet. Check back soon."
-          href={withBase('/blog/')}
-          tags={[]}
-          meta=""
-        />
-      )}
+      <LatestWritingTile
+        title="Latest writing"
+        action="All posts"
+        href={withBase('/blog/')}
+        posts={latestPosts}
+      />
       <LifeTile {...LIFE} />
-      <WorkTile {...SELECTED_WORK} themes={[...SELECTED_WORK.themes]} />
-      <BuildLogTile entries={buildLog(posts, ROLES)} />
-      <ContactTile {...CONTACT} />
     </div>
   </main>
 </BaseLayout>
@@ -101,52 +82,28 @@ const latest = getFeaturedJournal(posts)
   @media (min-width: 1024px) {
     .home-bento :global([data-tile='featured']) {
       order: 3;
-      grid-column: span 7;
-    }
-    .home-bento :global([data-tile='building']) {
-      order: 4;
-      grid-column: span 5;
-      padding-bottom: 110px;
+      grid-column: span 12;
     }
     .home-bento :global([data-tile='experiments']) {
-      order: 5;
-      grid-column: span 3;
-    }
-    .home-bento :global([data-tile='stack']) {
-      order: 6;
-      grid-column: span 3;
-    }
-    .home-bento :global([data-tile='work']) {
-      order: 7;
-      grid-column: span 3;
-    }
-    .home-bento :global([data-tile='tools']) {
-      order: 8;
-      grid-column: span 3;
-    }
-    .home-bento :global([data-tile='notes']) {
-      order: 9;
-      grid-column: span 7;
-    }
-    .home-bento :global([data-tile='life']) {
-      order: 10;
-      grid-column: span 5;
-    }
-    .home-bento :global([data-tile='log']) {
-      order: 11;
+      order: 4;
       grid-column: span 6;
     }
-    .home-bento :global([data-tile='contact']) {
-      order: 12;
+    .home-bento :global([data-tile='stack']) {
+      order: 5;
+      grid-column: span 6;
+    }
+    .home-bento :global([data-tile='writing']) {
+      order: 6;
+      grid-column: span 6;
+    }
+    .home-bento :global([data-tile='life']) {
+      order: 7;
       grid-column: span 6;
     }
   }
   @media (max-width: 639px) {
     .home-bento {
       gap: 12px;
-    }
-    .home-bento :global([data-tile='building']) {
-      padding-bottom: 110px;
     }
   }
 </style>

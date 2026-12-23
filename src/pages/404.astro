@@ -12,14 +12,14 @@ import { INTRO } from '../data/about.ts'
 >
   <main class="flex min-h-[calc(100dvh-8rem)] w-full flex-auto items-center justify-center">
     <div class="flex flex-col items-center justify-center px-8">
-      <figure class="portrait-frame mb-8 size-64 p-4">
+      <figure class="portrait-frame mb-8 size-52">
         <img
           src={withBase(INTRO.portrait)}
           alt=""
-          width="256"
-          height="256"
+          width="600"
+          height="600"
           decoding="async"
-          class="portrait-ink size-full object-contain"
+          class="size-full object-cover object-center"
         />
       </figure>
       <p class="text-muted-foreground font-mono text-sm tabular-nums">404</p>

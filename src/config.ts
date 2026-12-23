@@ -6,16 +6,18 @@
 
 export const SITE = {
   /** Your name; used as the site title. */
-  title: 'Alex Morgan',
+  title: 'Anh Le Trung',
   description:
     'Product engineer in Lisbon. Design systems, web apps, and small tools that ship.',
+  footerDescription:
+    'congacaulong is my personal website where I showcase my work experience and share my knowledge and insights on software engineering',
   /** Default author on posts and in feeds. */
-  author: 'Alex Morgan',
-  jobTitle: 'Product Engineer',
+  author: 'Anh Le Trung',
+  jobTitle: 'Senior Software Engineer',
   /** Letter in the header badge. */
   monogram: 'A',
   /** Letters on generated share images. */
-  ogMonogram: 'AM',
+  ogMonogram: 'ALT',
   lang: 'en',
   /** "Source" link in the footer; empty string hides it. */
   sourceUrl: 'https://github.com/trivedi-vatsal/astro-terrazzo',
@@ -23,8 +25,8 @@ export const SITE = {
 
 export const LINKS = {
   email: 'mailto:hello@example.com',
-  github: 'https://github.com',
-  linkedin: 'https://linkedin.com',
+  github: 'https://github.com/trunganh2810',
+  linkedin: 'https://www.linkedin.com/in/letrunganh/',
   instagram: 'https://instagram.com',
   dribbble: 'https://dribbble.com',
   behance: 'https://behance.net',
@@ -41,8 +43,7 @@ export const SOCIALS = [
 export const NAV = [
   { label: 'About', href: '/about/' },
   { label: 'Work', href: '/work/' },
-  { label: 'Experiments', href: '/experiments/' },
-  { label: 'Journal', href: '/blog/' },
+  { label: 'Blog', href: '/blog/' },
 ]
 
 export const PAGES = {
@@ -61,7 +62,7 @@ export const PAGES = {
     description: 'Side projects, tools, and design studies.',
   },
   blog: {
-    title: 'Journal',
+    title: 'Blog',
     description: 'Notes on design systems, the web, and building things.',
   },
 }

@@ -199,28 +199,13 @@
     animation: float-y 5s ease-in-out infinite;
   }
 
-  /* Portrait on a warm ground so it stays readable in both modes */
-  .portrait-ink {
-    filter: contrast(1.18);
-  }
-
-  .dark .portrait-ink {
-    filter: contrast(1.22);
-    opacity: 1;
-  }
-
+  /* Circular portrait frame */
   .portrait-frame {
-    border-radius: 7.5rem 7.5rem 1.5rem 1.5rem;
+    aspect-ratio: 1 / 1;
+    border-radius: 9999px;
     background: hsl(32 28% 88%);
-    border: 1px solid hsl(32 18% 74%);
-    padding: 1.25rem 1.25rem 0;
+    border: 2px solid hsl(var(--border));
     overflow: hidden;
-  }
-
-  .dark .portrait-frame {
-    background: hsl(32 22% 84%);
-    border-color: hsl(32 16% 68%);
-    box-shadow: 0 24px 48px -32px hsl(0 0% 0% / 0.55);
   }
 
   .anim-spin-slow {

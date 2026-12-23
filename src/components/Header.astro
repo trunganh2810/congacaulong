@@ -1,6 +1,5 @@
 ---
-import { withBase } from '@terrazzo/ui'
-import { ThemeToggle, buttonClass } from '@terrazzo/ui'
+import { buttonClass, withBase } from '@terrazzo/ui'
 import { NAV, SITE } from '../config.ts'
 
 const pathname = Astro.url.pathname
@@ -40,7 +39,6 @@ const pathname = Astro.url.pathname
           </a>
         )
       })}
-      <ThemeToggle />
     </nav>
   </div>
 </header>

@@ -8,10 +8,10 @@ import { LINKS } from '../config.ts'
 import { ROLES } from './work.ts'
 
 export const INTRO = {
-  greeting: "Hey, I'm Alex!",
-  /** Portrait shown next to the bio; replace public/me.svg with your photo or drawing. */
-  portrait: '/me.svg',
-  portraitAlt: 'Illustrated portrait of Alex Morgan',
+  greeting: "Hey, I'm Anh!",
+  /** Portrait shown next to the bio. */
+  portrait: '/avatar.jpg',
+  portraitAlt: 'Portrait of Anh Le Trung',
   paragraphs: [
     `I'm a product engineer with ${yearsOfExperience(ROLES)} years of building web apps, design systems, and internal tools. I like owning a problem the whole way: figure out what is worth building, design it, ship it, then check that it actually helped.`,
     'Right now I lead the design system at Northwind Labs, where four product teams build on the same components, tokens, and docs. Before that I built client apps at Acme Studio and wrote my first production code at Initech.',
@@ -93,7 +93,7 @@ export const SHELF: ShelfItem[] = [
     href: LINKS.instagram,
     external: true,
   },
-  { title: 'Journal', author: 'This site', category: 'build', href: '/blog/' },
+  { title: 'Blog', author: 'This site', category: 'build', href: '/blog/' },
 ]
 
 export const PHOTOS = {

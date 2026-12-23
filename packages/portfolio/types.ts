@@ -2,13 +2,19 @@ import type { IconName } from '@terrazzo/ui'
 
 export type Link = { label: string; href: string; external?: boolean }
 
+export type SocialIconLink = { label: string; href: string; brand: string }
+
 export type Identity = {
-  eyebrow: string
+  eyebrow?: string
+  avatar: string
+  avatarAlt: string
   name: string
+  role: string
+  socials: SocialIconLink[]
   statement: string
   primary: Link
   secondary: Link
-  location: Link
+  location?: Link
   meta: { label: string; value: string }[]
 }
 
@@ -19,12 +25,21 @@ export type Now = {
   updated: string
 }
 
+export type CertificateItem = {
+  name: string
+  shortName?: string
+  level?: string
+  image: string
+  href?: string
+}
+
 export type Featured = {
   name: string
-  description: string
-  tags: string[]
-  caption: string
-  href: string
+  description?: string
+  certificates?: CertificateItem[]
+  tags?: string[]
+  caption?: string
+  href?: string
   external?: boolean
 }
 
@@ -106,3 +121,12 @@ export type ShelfItem = {
 }
 
 export type LogEntry = { date: string; label: string; href?: string }
+
+export type WritingItem = {
+  title: string
+  description: string
+  href: string
+  date: string
+  readingTime: string
+  tags: string[]
+}

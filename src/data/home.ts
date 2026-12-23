@@ -1,19 +1,24 @@
-import { yearsOfExperience, type IconLink } from '@terrazzo/portfolio'
+import type { IconLink } from '@terrazzo/portfolio'
 import { LINKS, SITE } from '../config.ts'
-import { ROLES } from './work.ts'
 
 export const IDENTITY = {
-  eyebrow: 'Engineer in Lisbon',
+  avatar: '/avatar.jpg',
+  avatarAlt: `Portrait of ${SITE.title}`,
   name: SITE.title,
+  role: 'Senior Software Engineer',
+  socials: [
+    { label: 'LinkedIn', href: LINKS.linkedin, brand: 'LinkedIn' },
+    { label: 'GitHub', href: LINKS.github, brand: 'GitHub' },
+  ],
   statement:
     'I build calm, fast web products: design systems, data-heavy dashboards, and the small tools that keep teams shipping.',
   primary: { label: 'See the work', href: '/work/' },
   secondary: { label: 'About me', href: '/about/' },
-  location: { label: 'Based in Lisbon, Portugal', href: '/about/#place' },
+  location: { label: 'Based in Hanoi, Vietnam', href: '/about/#place' },
   meta: [
-    { label: 'Experience', value: `${yearsOfExperience(ROLES)} years` },
-    { label: 'Focus', value: 'Web / Design systems' },
-    { label: 'Based', value: 'Lisbon, PT' },
+    { label: 'Experience', value: '12 years' },
+    { label: 'Focus', value: 'Cloud computing / Backend systems' },
+    { label: 'Based', value: 'Hanoi, Vietnam' },
   ],
 }
 
@@ -26,53 +31,87 @@ export const NOW = {
 }
 
 export const FEATURED = {
-  name: 'Lumen',
-  description:
-    'A small habit tracker that works offline and syncs when you are back online. No account, no tracking.',
-  tags: ['Local-first', 'PWA', 'IndexedDB', 'Open source'],
-  caption: 'Side project, open source',
-  href: 'https://example.com',
-  external: true,
+  name: 'Certificate',
+  certificates: [
+    {
+      name: 'AWS Certified Solutions Architect – Associate',
+      shortName: 'AWS Solution Architect',
+      level: 'Associate',
+      image: '/certificates/aws-saa.png',
+    },
+    {
+      name: 'AWS Certified Cloud Practitioner',
+      shortName: 'AWS Cloud Practitioner',
+      level: 'Foundational',
+      image: '/certificates/aws-cloud-practitioner.png',
+    },
+    {
+      name: 'AWS Certified AI Practitioner',
+      shortName: 'AWS AI Practitioner',
+      level: 'Foundational',
+      image: '/certificates/aws-ai-practitioner.png',
+    },
+  ],
+  caption: 'Amazon Web Services · 3 Certifications',
 }
 
-export const BUILDING = {
-  status: 'Exploring',
-  title: 'Design system experiments',
-  summary:
-    'Tokens, components, and docs that stay in sync with the code they describe.',
-  tags: ['Tokens', 'Components', 'Docs', 'Accessibility'],
-  href: '/experiments/',
-}
-
-export const SELECTED_WORK = {
-  title: 'Selected work',
-  themes: [
-    { label: 'Design Systems', icon: 'layers' },
-    { label: 'Web Apps', icon: 'network' },
-    { label: 'Dashboards', icon: 'chart' },
-    { label: 'Developer Tools', icon: 'terminal' },
-  ] as const,
-  href: '/work/',
-  action: 'View work',
-}
+export const WORK_COMPANIES = [
+  {
+    title: 'Ascend Technology',
+    period: 'Apr 2021 – Present',
+    current: true,
+    avatar: '/companies/ascend-technology.png',
+  },
+  {
+    title: 'FPT Software',
+    period: 'Mar 2017 – Jan 2021',
+    avatar: '/companies/fpt-software.png',
+  },
+  {
+    title: '3S Intersoft JSC',
+    period: 'Jul 2015 – Feb 2017',
+    avatar: '/companies/3s-intersoft.png',
+  },
+]
 
 /** Names match brand icons in packages/ui/brands.ts; others get a monogram. */
 export const STACK = [
-  { name: 'TypeScript', useCases: ['Product apps', 'Typed APIs', 'Tooling'] },
-  { name: 'React', useCases: ['Interfaces', 'Design systems'] },
-  { name: 'Node.js', useCases: ['APIs', 'Build scripts', 'Automation'] },
-  { name: 'Python', useCases: ['Data work', 'Scripts'] },
-  { name: 'PostgreSQL', useCases: ['Product data', 'Analytics'] },
-  { name: 'Docker', useCases: ['Local dev', 'Deploys'] },
-  { name: 'Figma', useCases: ['Design', 'Prototypes', 'Handoff'] },
-  { name: 'Astro', useCases: ['Content sites', 'Docs', 'This site'] },
+  {
+    name: 'Java',
+    useCases: ['Backend services', 'Distributed systems', 'Core APIs'],
+  },
+  {
+    name: 'Spring Boot',
+    useCases: ['Microservices', 'REST APIs', 'Enterprise apps'],
+  },
+  {
+    name: 'Kafka',
+    useCases: ['Event streaming', 'Async pipelines', 'Messaging'],
+  },
+  {
+    name: 'Amazon Web Service',
+    useCases: ['Cloud architecture', 'ECS / EKS', 'Serverless & RDS'],
+  },
+  { name: 'Redis', useCases: ['Caching', 'Distributed locks', 'Pub/Sub'] },
+  {
+    name: 'PostgreSQL',
+    useCases: ['Relational data', 'Query tuning', 'Transactions'],
+  },
+  {
+    name: 'Docker',
+    useCases: ['Containerization', 'Local dev', 'CI/CD deploys'],
+  },
+  { name: 'Python', useCases: ['Automation', 'Data processing', 'Scripting'] },
+  { name: 'JavaScript', useCases: ['Web apps', 'Tooling', 'Frontend logic'] },
+  {
+    name: 'TypeScript',
+    useCases: ['Type-safe UIs', 'Full-stack apps', 'Tooling'],
+  },
+  {
+    name: 'ReactJS',
+    useCases: ['Interactive UIs', 'Component systems', 'SPAs'],
+  },
 ]
-
-export const TOOLS = {
-  title: 'Current rotation',
-  description: 'Apps I keep open for design, planning, and writing.',
-  tools: ['Figma', 'Linear', 'Notion', 'Raycast'],
-}
 
 export const LIFE = {
   title: 'Life outside code',
@@ -88,11 +127,4 @@ export const LIFE = {
     { label: 'Open Source', href: LINKS.github, external: true, icon: 'spark' },
   ] satisfies IconLink[],
   caption: 'Photography and long walks when I am away from the keyboard.',
-}
-
-export const CONTACT = {
-  href: LINKS.email,
-  heading: 'Have an interesting problem?',
-  subheading: "Let's build something.",
-  action: 'Get in touch',
 }

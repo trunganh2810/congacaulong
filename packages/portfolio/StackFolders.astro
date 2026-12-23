@@ -97,13 +97,6 @@ const { folders } = Astro.props
     transform: translateY(0.75rem);
     transition: all 0.3s;
   }
-  :global(.dark) .tab {
-    background: #6b5a42;
-  }
-  :global(.dark) .body {
-    background: #7a664c;
-    color: #f5ecdc;
-  }
 
   .folder:is(:hover, :focus-visible, [aria-pressed='true']) .tab {
     background: #c4a574;
@@ -120,17 +113,6 @@ const { folders } = Astro.props
   .folder:is(:hover, :focus-visible, [aria-pressed='true']) .tools {
     opacity: 0.9;
     transform: none;
-  }
-  :global(.dark)
-    .folder:is(:hover, :focus-visible, [aria-pressed='true'])
-    .tab {
-    background: #8a7350;
-  }
-  :global(.dark)
-    .folder:is(:hover, :focus-visible, [aria-pressed='true'])
-    .body {
-    background: #9a8160;
-    color: #1a140e;
   }
 
   @media (prefers-reduced-motion: reduce) {

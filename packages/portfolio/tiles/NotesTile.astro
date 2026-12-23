@@ -19,20 +19,20 @@ const {
   tags,
   meta,
   action = 'Read note',
-  eyebrow = 'Journal',
+  eyebrow = 'Blog',
 } = Astro.props
 ---
 
 <BentoTile
   tile="notes"
   href={href}
-  class="order-7 col-span-1 flex min-h-[240px] flex-col justify-between overflow-hidden p-5 sm:p-6 lg:order-8 lg:col-span-5"
+  class="order-6 col-span-1 flex min-h-[240px] flex-col justify-between overflow-hidden p-5 sm:p-6 lg:order-6 lg:col-span-6"
   delay={200}
   label={`${eyebrow}: ${title}`}
 >
   <div class="relative z-10">
     <p class="bento-label bento-wake bento-wake-label">{eyebrow}</p>
-    <h2 class="bento-wake bento-wake-title mt-4 text-2xl leading-tight font-semibold tracking-tight text-pretty sm:text-3xl">
+    <h2 class="bento-wake bento-wake-title mt-4 pr-16 text-xl leading-tight font-semibold tracking-tight text-pretty sm:text-2xl">
       {title}
     </h2>
     <p class="text-muted-foreground mt-3 line-clamp-2 text-sm leading-relaxed">

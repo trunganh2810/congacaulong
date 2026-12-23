@@ -1,8 +1,15 @@
 ---
+import { withBase } from '@terrazzo/ui'
 import BentoTile from './BentoTile.astro'
 
 interface Props {
-  items: { title: string; kind: string }[]
+  items: {
+    title: string
+    kind?: string
+    avatar?: string
+    period?: string
+    current?: boolean
+  }[]
   href: string
   title?: string
   action?: string
@@ -14,6 +21,7 @@ const {
   title = 'Experiments',
   action = 'Browse experiments',
 } = Astro.props
+const hasAvatars = items.some((item) => item.avatar)
 const accents = [
   'bg-primary/80',
   'bg-foreground/35',
@@ -25,7 +33,7 @@ const accents = [
 <BentoTile
   tile="experiments"
   href={href}
-  class="order-5 col-span-1 flex min-h-[220px] flex-col justify-between p-5 sm:p-6 lg:order-5 lg:col-span-4"
+  class="order-4 col-span-1 flex min-h-[260px] flex-col justify-between p-5 sm:p-6 lg:order-4 lg:col-span-6"
   delay={140}
   label={title}
 >
@@ -33,40 +41,84 @@ const accents = [
     <h2 class="bento-wake bento-wake-title text-base font-semibold tracking-tight">
       {title}
     </h2>
-    <div class="relative mt-4 h-[9.5rem] overflow-hidden">
-      <div class="from-card pointer-events-none absolute inset-x-0 top-0 z-10 h-4 bg-gradient-to-b to-transparent"></div>
-      <div class="from-card pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t to-transparent"></div>
-      <!-- The list is doubled so the vertical marquee loops without a gap. -->
-      <ul class="anim-marquee-y space-y-0">
-        {[...items, ...items].map((item, i) => (
+    {hasAvatars ? (
+      <ol class="work-timeline mt-5">
+        {items.map((item, i) => (
           <li
-            class="border-border/70 group-hover:border-foreground/15 flex items-center justify-between gap-3 border-b py-2.5 transition-colors"
-            style={`transition-delay: ${(i % items.length) * 40}ms`}
-            aria-hidden={i >= items.length ? 'true' : undefined}
+            class="work-entry bento-wake bento-wake-x"
+            style={`--wake-delay: ${i * 50}ms`}
           >
-            <span class="flex min-w-0 items-center gap-2.5">
-              <span
-                class="border-border/60 bg-secondary/50 inline-flex size-6 shrink-0 items-center justify-center rounded-md border"
-                aria-hidden="true"
-              >
-                <span
-                  class:list={[
-                    'size-2 rounded-[2px]',
-                    accents[i % accents.length],
-                  ]}
-                />
-              </span>
+            <div class="flex items-center justify-between gap-2">
+              {item.period && (
+                <time class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide">
+                  {item.period}
+                </time>
+              )}
+              {item.current && (
+                <span class="bg-primary/12 text-primary border-primary/25 shrink-0 rounded-full border px-2 py-0.5 font-mono text-[0.6rem] leading-none font-medium tracking-wide">
+                  Present
+                </span>
+              )}
+            </div>
+            <span class="mt-1.5 flex min-w-0 items-center gap-2.5">
+              {item.avatar && (
+                <span class="border-border/70 inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-1 shadow-2xs">
+                  <img
+                    src={withBase(item.avatar)}
+                    alt={item.title}
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    decoding="async"
+                    class="size-full object-contain"
+                  />
+                </span>
+              )}
               <span class="truncate text-sm font-medium tracking-tight sm:text-base">
                 {item.title}
               </span>
             </span>
-            <span class="text-muted-foreground font-mono text-[0.6rem] opacity-0 transition-opacity group-hover:opacity-100">
-              {item.kind}
-            </span>
           </li>
         ))}
-      </ul>
-    </div>
+      </ol>
+    ) : (
+      <div class="relative mt-4 h-[9.5rem] overflow-hidden">
+        <div class="from-card pointer-events-none absolute inset-x-0 top-0 z-10 h-4 bg-gradient-to-b to-transparent"></div>
+        <div class="from-card pointer-events-none absolute inset-x-0 bottom-0 z-10 h-4 bg-gradient-to-t to-transparent"></div>
+        <!-- The list is doubled so the vertical marquee loops without a gap. -->
+        <ul class="anim-marquee-y space-y-0">
+          {[...items, ...items].map((item, i) => (
+            <li
+              class="border-border/70 group-hover:border-foreground/15 flex items-center justify-between gap-3 border-b py-2.5 transition-colors"
+              style={`transition-delay: ${(i % items.length) * 40}ms`}
+              aria-hidden={i >= items.length ? 'true' : undefined}
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <span
+                  class="border-border/60 bg-secondary/50 inline-flex size-6 shrink-0 items-center justify-center rounded-md border"
+                  aria-hidden="true"
+                >
+                  <span
+                    class:list={[
+                      'size-2 rounded-[2px]',
+                      accents[i % accents.length],
+                    ]}
+                  />
+                </span>
+                <span class="truncate text-sm font-medium tracking-tight sm:text-base">
+                  {item.title}
+                </span>
+              </span>
+              {item.kind && (
+                <span class="text-muted-foreground font-mono text-[0.6rem] opacity-65 transition-opacity group-hover:opacity-100">
+                  {item.kind}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
   <span
     class="bento-arrow text-foreground bento-wake bento-wake-x mt-4"
@@ -76,3 +128,44 @@ const accents = [
     <span aria-hidden="true">→</span>
   </span>
 </BentoTile>
+
+<style>
+  .work-entry {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 22px 22px;
+  }
+  .work-entry::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: -8px;
+    width: 1px;
+    background: hsl(var(--border));
+  }
+  .work-entry::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+  }
+  :global(.bento-tile:hover) .work-entry::after {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+  }
+  .work-entry:last-child {
+    padding-bottom: 0;
+  }
+  .work-entry:last-child::before {
+    display: none;
+  }
+</style>
