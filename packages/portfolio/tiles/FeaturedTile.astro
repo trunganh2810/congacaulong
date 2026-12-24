@@ -31,52 +31,83 @@ const {
 
     {certificates.length > 0 && (
       <div class="certificate-grid">
-        {certificates.map((cert, i) =>
-          cert.href ? (
+        {certificates.map((cert, i) => {
+          const inner = (
+            <div class="certificate-flip-inner">
+              <div class="certificate-face certificate-face--front">
+                <span class="certificate-flip-hint" aria-hidden="true">
+                  ↻
+                </span>
+                <img
+                  src={withBase(cert.image)}
+                  alt={cert.name}
+                  title={cert.name}
+                  width="128"
+                  height="128"
+                  loading="lazy"
+                  decoding="async"
+                  class="certificate-badge"
+                />
+                <span class="certificate-name">
+                  {cert.shortName ?? cert.name}
+                </span>
+                {cert.level && (
+                  <span class="certificate-level">{cert.level}</span>
+                )}
+              </div>
+
+              <div class="certificate-face certificate-face--back">
+                {cert.certificateImage ? (
+                  <img
+                    src={withBase(cert.certificateImage)}
+                    alt={`${cert.name} certificate`}
+                    loading="lazy"
+                    decoding="async"
+                    class="certificate-doc-img"
+                  />
+                ) : (
+                  <div class="certificate-placeholder">
+                    <span class="certificate-placeholder-eyebrow">
+                      AWS Certification
+                    </span>
+                    <span class="certificate-placeholder-title">
+                      {cert.name}
+                    </span>
+                    {cert.level && (
+                      <span class="certificate-level">{cert.level}</span>
+                    )}
+                    <span class="certificate-placeholder-note">
+                      Certificate image coming soon
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+
+          return cert.href ? (
             <a
               href={withBase(cert.href)}
               target="_blank"
               rel="noopener noreferrer"
-              class="certificate-card bento-wake bento-wake-up"
+              class="certificate-flip bento-wake bento-wake-up"
               style={`--wake-delay: ${i * 60}ms`}
+              aria-label={cert.name}
             >
-              <img
-                src={withBase(cert.image)}
-                alt={cert.name}
-                title={cert.name}
-                width="128"
-                height="128"
-                loading="lazy"
-                decoding="async"
-                class="certificate-badge"
-              />
-              <span class="certificate-name">{cert.shortName ?? cert.name}</span>
-              {cert.level && (
-                <span class="certificate-level">{cert.level}</span>
-              )}
+              {inner}
             </a>
           ) : (
             <div
-              class="certificate-card bento-wake bento-wake-up"
+              class="certificate-flip bento-wake bento-wake-up"
               style={`--wake-delay: ${i * 60}ms`}
+              tabindex="0"
+              role="group"
+              aria-label={`${cert.name} — hover or focus to view certificate`}
             >
-              <img
-                src={withBase(cert.image)}
-                alt={cert.name}
-                title={cert.name}
-                width="128"
-                height="128"
-                loading="lazy"
-                decoding="async"
-                class="certificate-badge"
-              />
-              <span class="certificate-name">{cert.shortName ?? cert.name}</span>
-              {cert.level && (
-                <span class="certificate-level">{cert.level}</span>
-              )}
+              {inner}
             </div>
-          ),
-        )}
+          )
+        })}
       </div>
     )}
 
@@ -139,26 +170,111 @@ const {
     gap: 20px;
     margin-top: 16px;
   }
-  .certificate-card {
+  .certificate-flip {
+    display: block;
+    perspective: 1000px;
+    border-radius: 0.75rem;
+    outline: none;
+  }
+  .certificate-flip:focus-visible {
+    box-shadow: 0 0 0 2px hsl(var(--primary));
+  }
+  .certificate-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .certificate-flip:hover .certificate-flip-inner,
+  .certificate-flip:focus-within .certificate-flip-inner,
+  .certificate-flip:focus-visible .certificate-flip-inner {
+    transform: rotateY(180deg);
+  }
+  .certificate-face {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     text-align: center;
+    width: 100%;
+    height: 100%;
     padding: 20px 16px;
     border: 1px solid hsl(var(--border));
     border-radius: 0.75rem;
-    background: hsl(var(--secondary) / 0.35);
-    transition:
-      transform 0.25s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      box-shadow 0.25s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
-  .certificate-card:hover {
-    transform: translateY(-2px);
+  .certificate-face--front {
+    background: hsl(var(--secondary) / 0.35);
+    transition: border-color 0.25s ease;
+  }
+  .certificate-flip:hover .certificate-face--front {
     border-color: hsl(var(--primary) / 0.4);
+  }
+  .certificate-flip-hint {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 0.875rem;
+    line-height: 1;
+    color: hsl(var(--muted-foreground));
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+  }
+  .certificate-flip:hover .certificate-flip-hint {
+    opacity: 0.8;
+  }
+  .certificate-face--back {
+    position: absolute;
+    inset: 0;
+    padding: 10px;
     background: hsl(var(--card));
-    box-shadow: 0 10px 24px -16px hsl(var(--foreground) / 0.25);
+    border-color: hsl(var(--primary) / 0.45);
+    box-shadow: 0 12px 28px -18px hsl(var(--foreground) / 0.28);
+    transform: rotateY(180deg);
+    overflow: hidden;
+  }
+  .certificate-doc-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  .certificate-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    padding: 14px;
+    border: 1px dashed hsl(var(--border));
+    border-radius: 0.5rem;
+    background: hsl(var(--secondary) / 0.35);
+  }
+  .certificate-placeholder-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+  }
+  .certificate-placeholder-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+    max-width: 24ch;
+  }
+  .certificate-placeholder-note {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: hsl(var(--muted-foreground));
   }
   .certificate-badge {
     width: 112px;
@@ -224,6 +340,26 @@ const {
   @media (max-width: 480px) {
     .certificate-grid {
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .certificate-flip-inner,
+    .certificate-flip:hover .certificate-flip-inner,
+    .certificate-flip:focus-within .certificate-flip-inner,
+    .certificate-flip:focus-visible .certificate-flip-inner {
+      transform: none !important;
+      transition: none !important;
+    }
+    .certificate-face--back {
+      transform: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .certificate-flip:hover .certificate-face--back,
+    .certificate-flip:focus-within .certificate-face--back,
+    .certificate-flip:focus-visible .certificate-face--back {
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 </style>

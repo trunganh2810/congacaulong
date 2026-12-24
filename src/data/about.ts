@@ -1,109 +1,82 @@
-import {
-  yearsOfExperience,
-  type Folder,
-  type Place,
-  type ShelfItem,
-} from '@terrazzo/portfolio'
-import { LINKS } from '../config.ts'
-import { ROLES } from './work.ts'
+import type { Folder, Place, ShelfItem } from '@terrazzo/portfolio'
+import { yearsSince } from '../../packages/portfolio/lib.ts'
+import { EXPERIENCE_SINCE } from './home.ts'
 
 export const INTRO = {
-  greeting: "Hey, I'm Anh!",
+  greeting: "Hey, I'm Anh Le Trung!",
   /** Portrait shown next to the bio. */
   portrait: '/avatar.jpg',
   portraitAlt: 'Portrait of Anh Le Trung',
+  experienceSince: EXPERIENCE_SINCE,
   paragraphs: [
-    `I'm a product engineer with ${yearsOfExperience(ROLES)} years of building web apps, design systems, and internal tools. I like owning a problem the whole way: figure out what is worth building, design it, ship it, then check that it actually helped.`,
-    'Right now I lead the design system at Northwind Labs, where four product teams build on the same components, tokens, and docs. Before that I built client apps at Acme Studio and wrote my first production code at Initech.',
-    "Outside work I'm usually out with a camera, or tinkering with small open source tools.",
+    `I'm a Senior Software Engineer focused on backend engineering, event-driven microservices, and cloud-native architectures on AWS. Over the past ${yearsSince(EXPERIENCE_SINCE)}+ years, I've built production systems designed to scale cleanly, stay resilient under real-world traffic, and remain cost-efficient as workloads grow.`,
+    'At Ascend Technology Vietnam, I partner with product owners, stakeholders, and solutions architects across borders on the Eagle AML platform and the Orbit remittance system — from designing POCs and partner APIs to optimizing AWS messaging and RDS storage costs. Earlier in my career, I delivered enterprise solutions for international clients at FPT Software and wrote my first production code at 3S Intersoft JSC.',
+    'Away from the keyboard, I recharge with sports, travel, coffee, books, and weekend movies.',
   ],
 }
 
 export const FOLDERS: Folder[] = [
-  { id: '01', category: 'build', tools: ['typescript', 'react', 'node'] },
-  { id: '02', category: 'data', tools: ['postgres', 'sqlite', 'duckdb'] },
-  { id: '03', category: 'design', tools: ['figma', 'tokens', 'motion'] },
-  { id: '04', category: 'ship', tools: ['astro', 'docker', 'ci'] },
+  {
+    id: '01',
+    category: 'backend',
+    tools: ['java', 'spring boot', 'python', 'postgresql'],
+  },
+  { id: '02', category: 'cloud', tools: ['aws', 'docker', 'ci/cd'] },
+  {
+    id: '03',
+    category: 'distributed',
+    tools: ['kafka', 'redis', 'microservices'],
+  },
+  {
+    id: '04',
+    category: 'frontend',
+    tools: ['typescript', 'javascript', 'react'],
+  },
 ]
 
 /** Map embeds come from openstreetmap.org → Share → HTML. */
 export const PLACES: Place[] = [
   {
     id: 'current',
-    code: 'PT',
+    code: 'HN',
     label: 'Current',
-    note: 'Based in Lisbon, Portugal.',
-    coords: '38.7223° N, 9.1393° W',
+    note: 'Based in Hanoi, Vietnam.',
+    coords: '21.0285° N, 105.8542° E',
     embed:
-      'https://www.openstreetmap.org/export/embed.html?bbox=-9.1993%2C38.6923%2C-9.0793%2C38.7523&layer=mapnik&marker=38.7223%2C-9.1393',
-    link: 'https://www.openstreetmap.org/?mlat=38.7223&mlon=-9.1393#map=13/38.7223/-9.1393',
-  },
-  {
-    id: 'studied',
-    code: 'OP',
-    label: 'Studied',
-    note: 'Studied in Porto, Portugal.',
-    coords: '41.1579° N, 8.6291° W',
-    embed:
-      'https://www.openstreetmap.org/export/embed.html?bbox=-8.6691%2C41.1279%2C-8.5891%2C41.1879&layer=mapnik&marker=41.1579%2C-8.6291',
-    link: 'https://www.openstreetmap.org/?mlat=41.1579&mlon=-8.6291#map=13/41.1579/-8.6291',
+      'https://www.openstreetmap.org/export/embed.html?bbox=105.7942%2C20.9985%2C105.9142%2C21.0585&layer=mapnik&marker=21.0285%2C105.8542',
+    link: 'https://www.openstreetmap.org/?mlat=21.0285&mlon=105.8542#map=13/21.0285/105.8542',
   },
 ]
 
 export const SHELF: ShelfItem[] = [
   {
-    title: 'Open Source',
-    author: 'GitHub',
-    category: 'build',
-    href: LINKS.github,
-    external: true,
+    title: 'Movies',
+    subtitle: 'Sci-Fi',
+    category: '01',
+    note: 'Mind-bending stories, memorable soundtracks, and weekend cinema.',
   },
   {
-    title: 'UI Experiments',
-    author: 'Dribbble',
-    category: 'craft',
-    href: LINKS.dribbble,
-    external: true,
-  },
-  {
-    title: 'Design Work',
-    author: 'Behance',
-    category: 'craft',
-    href: LINKS.behance,
-    external: true,
-  },
-  {
-    title: 'Writing',
-    author: 'DEV',
-    category: 'build',
-    href: LINKS.devto,
-    external: true,
-  },
-  {
-    title: 'Photography',
-    author: 'Instagram',
-    category: 'life',
-    href: LINKS.instagram,
-    external: true,
+    title: 'Coffee',
+    subtitle: 'Daily ritual',
+    category: '02',
+    note: 'A quiet cup of coffee before diving into system design and code.',
   },
   {
     title: 'Travel',
-    author: 'Instagram',
-    category: 'life',
-    href: LINKS.instagram,
-    external: true,
+    subtitle: 'Exploring',
+    category: '03',
+    note: 'New cities, good food, and stepping away from screens to recharge.',
   },
-  { title: 'Blog', author: 'This site', category: 'build', href: '/blog/' },
+  {
+    title: 'Books',
+    subtitle: 'Tech & Life',
+    category: '04',
+    note: 'Distributed systems, software architecture, and timeless non-fiction.',
+  },
+  {
+    title: 'Sports',
+    subtitle: 'Active',
+    category: '05',
+    note: 'Swimming, badminton, and gym sessions to keep energy high.',
+  },
 ]
-
-export const PHOTOS = {
-  title: 'Recent photos',
-  link: { label: 'Instagram', href: LINKS.instagram },
-  categories: [
-    { label: 'All', href: LINKS.instagram },
-    { label: 'Streets', href: LINKS.instagram },
-    { label: 'Travel', href: LINKS.instagram },
-    { label: 'Design', href: LINKS.dribbble },
-  ],
-  text: 'Travel photos and visual notes live on Instagram: coastlines, streets, and whatever else was worth stopping for.',
-}

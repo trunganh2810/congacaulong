@@ -1,6 +1,5 @@
 ---
-import { withBase } from '@terrazzo/ui'
-/** Links shown as book spines on a shelf, filterable by category. */
+/** Book spines on a wooden shelf; hovering, focusing or tapping spotlights the book and shows details on the right. */
 import type { ShelfItem } from './types.ts'
 
 interface Props {
@@ -10,138 +9,264 @@ interface Props {
 
 const { items, title = 'Shelf' } = Astro.props
 
-const filters = [
-  { id: 'all', label: 'All' },
-  { id: 'build', label: 'Build' },
-  { id: 'craft', label: 'Craft' },
-  { id: 'life', label: 'Life' },
-]
-
 // Warm / ink / paper covers, cycled across the shelf.
 const covers = [
-  ['bg-[#1c1814] text-[#f4efe8]', 'bg-[#c56a32]', 'h-[11.5rem] sm:h-[13.5rem]'],
-  ['bg-[#c56a32] text-[#fff7ef]', 'bg-[#1c1814]', 'h-[12.5rem] sm:h-[14.5rem]'],
-  ['bg-[#efe6da] text-[#1c1814]', 'bg-[#c56a32]', 'h-[10.5rem] sm:h-[12.5rem]'],
-  ['bg-[#2a221c] text-[#f4efe8]', 'bg-[#efe6da]', 'h-[13rem] sm:h-[15rem]'],
-  ['bg-[#d9c4ae] text-[#1c1814]', 'bg-[#1c1814]', 'h-[11rem] sm:h-[13rem]'],
-  ['bg-[#c56a32] text-[#fff7ef]', 'bg-[#efe6da]', 'h-[12rem] sm:h-[14rem]'],
-  [
-    'bg-[#1c1814] text-[#efe6da]',
-    'bg-[#c56a32]',
-    'h-[10.75rem] sm:h-[12.75rem]',
-  ],
-  [
-    'bg-[#efe6da] text-[#1c1814]',
-    'bg-[#2a221c]',
-    'h-[12.25rem] sm:h-[14.25rem]',
-  ],
+  ['bg-[#1c1814] text-[#f4efe8]', 'bg-[#c56a32]', 'h-[12rem] sm:h-[13.5rem]'],
+  ['bg-[#c56a32] text-[#fff7ef]', 'bg-[#1c1814]', 'h-[13rem] sm:h-[14.5rem]'],
+  ['bg-[#efe6da] text-[#1c1814]', 'bg-[#c56a32]', 'h-[11.5rem] sm:h-[12.5rem]'],
+  ['bg-[#2a221c] text-[#f4efe8]', 'bg-[#efe6da]', 'h-[13.25rem] sm:h-[15rem]'],
+  ['bg-[#d9c4ae] text-[#1c1814]', 'bg-[#1c1814]', 'h-[12.25rem] sm:h-[13.25rem]'],
 ]
 ---
 
-<shelf-filter class="block space-y-10" aria-label={title} role="region">
-  <div class="flex flex-wrap items-baseline justify-between gap-4">
+<shelf-showcase class="block space-y-6" aria-label={title} role="region">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
     <div class="flex items-baseline gap-3">
       <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
       <span class="text-muted-foreground font-mono text-xs" aria-hidden="true">
         →
       </span>
     </div>
-    <div
-      class="flex flex-wrap gap-x-4 gap-y-2"
-      role="group"
-      aria-label="Filter the shelf"
-    >
-      {filters.map((filter) => (
-        <button
-          type="button"
-          data-filter={filter.id}
-          aria-pressed={filter.id === 'all'}
-          class="text-muted-foreground hover:text-foreground aria-pressed:text-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase underline-offset-4 transition-colors aria-pressed:underline"
-        >
-          {filter.label}
-        </button>
-      ))}
-    </div>
+    <p class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+      <span class="hidden sm:inline">Hover a book to read more</span>
+      <span class="sm:hidden">Tap a book to read more</span>
+    </p>
   </div>
 
-  <div class="relative">
-    <ul class="flex items-end gap-2 overflow-x-auto px-1 pt-10 pb-0 sm:gap-3 sm:px-2">
-      {items.map((item, index) => {
-        const [face, stripe, height] = covers[index % covers.length]
-        return (
-          <li class="shrink-0" data-category={item.category}>
-            <a
-              href={withBase(item.href)}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              class:list={[
-                'group relative block origin-bottom transition-transform duration-300 ease-out hover:-translate-y-3 focus-visible:-translate-y-3',
-                index % 2 === 0 ? '-rotate-1' : 'rotate-1',
-              ]}
-              aria-label={`${item.title} by ${item.author}`}
-            >
-              <span
+  <div class="shelf-stage relative grid grid-cols-1 items-center gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-10">
+    <div class="shelf-books-wrap relative z-10 min-w-0">
+      <ul class="flex items-end justify-start gap-2.5 overflow-x-auto px-2 pt-10 pb-0 sm:gap-3 md:overflow-visible">
+        {items.map((item, index) => {
+          const [face, stripe, height] = covers[index % covers.length]
+          return (
+            <li class="shrink-0">
+              <button
+                type="button"
+                aria-pressed="false"
+                data-title={item.title}
+                data-subtitle={item.subtitle}
+                data-category={item.category ?? String(index + 1).padStart(2, '0')}
+                data-note={item.note}
+                aria-label={`${item.title}: ${item.note}`}
                 class:list={[
-                  'relative flex w-[4.75rem] flex-col justify-between overflow-hidden rounded-[2px] px-2 py-3 shadow-[2px_4px_14px_-4px_rgba(0,0,0,0.4)] sm:w-[5.5rem] sm:px-2.5 sm:py-3.5',
-                  face,
-                  height,
+                  'shelf-book group focus-visible:ring-primary relative block origin-bottom cursor-pointer rounded-[2px] text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                  index % 2 === 0 ? '-rotate-1' : 'rotate-1',
                 ]}
               >
                 <span
-                  class:list={['absolute inset-x-0 top-0 h-1', stripe]}
-                  aria-hidden="true"
-                />
-                <span class="font-mono text-[0.55rem] tracking-[0.14em] uppercase opacity-60">
-                  {item.category}
-                </span>
-                <span class="mt-auto min-w-0 space-y-1 overflow-hidden">
-                  <span class="line-clamp-4 block text-[0.72rem] leading-[1.15] font-semibold tracking-tight break-words hyphens-auto sm:text-[0.8rem]">
-                    {item.title}
+                  class:list={[
+                    'shelf-spine relative flex w-[4.5rem] flex-col justify-between overflow-hidden rounded-[2px] px-2 py-3 shadow-[2px_4px_14px_-4px_rgba(0,0,0,0.4)] sm:w-[4.75rem] sm:px-2.5 sm:py-3.5',
+                    face,
+                    height,
+                  ]}
+                >
+                  <span
+                    class:list={['absolute inset-x-0 top-0 h-1', stripe]}
+                    aria-hidden="true"
+                  />
+                  <span class="font-mono text-[0.55rem] tracking-[0.14em] uppercase opacity-60">
+                    {item.category ?? String(index + 1).padStart(2, '0')}
                   </span>
-                  <span class="line-clamp-1 block truncate text-[0.6rem] leading-snug opacity-70">
-                    {item.author}
+                  <span class="mt-auto min-w-0 space-y-1 overflow-hidden">
+                    <span class="line-clamp-3 block text-[0.75rem] leading-[1.15] font-semibold tracking-tight break-words sm:text-[0.8rem]">
+                      {item.title}
+                    </span>
+                    <span class="line-clamp-1 block truncate text-[0.58rem] leading-snug opacity-70">
+                      {item.subtitle}
+                    </span>
                   </span>
+                  <span
+                    class="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/25"
+                    aria-hidden="true"
+                  />
+                  <span
+                    class="pointer-events-none absolute inset-y-0 right-0 w-px bg-black/15"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span
-                  class="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/25"
-                  aria-hidden="true"
-                />
-                <span
-                  class="pointer-events-none absolute inset-y-0 right-0 w-px bg-black/15"
-                  aria-hidden="true"
-                />
-              </span>
-            </a>
-          </li>
-        )
-      })}
-    </ul>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
 
-    <div class="relative" aria-hidden="true">
-      <div class="h-2.5 rounded-sm bg-gradient-to-b from-[#d2b896] via-[#b0895f] to-[#8f704a] shadow-[0_10px_22px_-8px_rgba(0,0,0,0.5)]"></div>
-      <div class="mx-0.5 h-2 rounded-b-md bg-[#6e563c]"></div>
-      <div class="from-foreground/15 absolute inset-x-6 -bottom-4 h-5 bg-gradient-to-b to-transparent blur-md"></div>
+      <div class="shelf-wood relative" aria-hidden="true">
+        <div class="h-2.5 rounded-sm bg-gradient-to-b from-[#d2b896] via-[#b0895f] to-[#8f704a] shadow-[0_10px_22px_-8px_rgba(0,0,0,0.5)]"></div>
+        <div class="mx-0.5 h-2 rounded-b-md bg-[#6e563c]"></div>
+        <div class="from-foreground/15 absolute inset-x-6 -bottom-4 h-5 bg-gradient-to-b to-transparent blur-md"></div>
+      </div>
+    </div>
+
+    <div
+      class="shelf-panel relative z-10 grid min-h-[5.5rem] items-center md:min-h-[11rem] md:pl-2"
+      aria-live="polite"
+    >
+      <div
+        class="shelf-detail col-start-1 row-start-1"
+        data-detail
+        aria-hidden="true"
+      >
+        <p
+          class="shelf-detail-meta font-mono text-[0.68rem] tracking-[0.16em] uppercase"
+          data-detail-meta
+        ></p>
+        <h3
+          class="shelf-detail-title mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl"
+          data-detail-title
+        ></h3>
+        <p
+          class="shelf-detail-note mt-2.5 max-w-[36ch] text-sm leading-relaxed sm:text-base"
+          data-detail-note
+        ></p>
+      </div>
     </div>
   </div>
-</shelf-filter>
+</shelf-showcase>
+
+<style>
+  .shelf-book {
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 280ms ease,
+      filter 300ms ease;
+  }
+
+  .shelf-spine {
+    transition: box-shadow 320ms ease;
+  }
+
+  shelf-showcase[data-active='true'] .shelf-book {
+    opacity: 0.48;
+    filter: brightness(0.62) saturate(0.6);
+  }
+
+  shelf-showcase[data-active='true'] .shelf-book[data-active='true'] {
+    opacity: 1;
+    z-index: 20;
+    transform: translateY(-18px) rotate(0deg) scale(1.04);
+    filter: brightness(1.12) saturate(1.08);
+  }
+
+  shelf-showcase[data-active='true']
+    .shelf-book[data-active='true']
+    .shelf-spine {
+    box-shadow:
+      0 18px 32px -10px rgba(28, 24, 20, 0.35),
+      0 0 22px -4px hsl(var(--primary) / 0.38);
+  }
+
+  .shelf-detail {
+    opacity: 0;
+    transform: translateX(12px);
+    pointer-events: none;
+    transition:
+      opacity 280ms ease,
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  shelf-showcase[data-active='true'] .shelf-detail {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .shelf-detail-meta {
+    color: hsl(var(--primary));
+  }
+
+  .shelf-detail-title {
+    color: hsl(var(--foreground));
+  }
+
+  .shelf-detail-note {
+    color: hsl(var(--foreground) / 0.78);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shelf-book,
+    .shelf-spine,
+    .shelf-detail {
+      transition-duration: 0.01ms;
+    }
+
+    shelf-showcase[data-active='true'] .shelf-book[data-active='true'] {
+      transform: none;
+    }
+
+    .shelf-detail {
+      transform: none;
+    }
+  }
+</style>
 
 <script>
-  class ShelfFilter extends HTMLElement {
+  class ShelfShowcase extends HTMLElement {
     connectedCallback() {
-      this.addEventListener('click', (event) => {
-        const button = (event.target as Element).closest<HTMLElement>(
-          '[data-filter]',
-        )
-        if (!button) return
-        const filter = button.dataset.filter
-        for (const b of this.querySelectorAll('[data-filter]'))
-          b.setAttribute('aria-pressed', String(b === button))
-        for (const item of this.querySelectorAll<HTMLElement>(
-          '[data-category]',
-        ))
-          item.hidden = filter !== 'all' && item.dataset.category !== filter
+      const buttons = [
+        ...this.querySelectorAll<HTMLButtonElement>('button[data-title]'),
+      ]
+      const detail = this.querySelector<HTMLElement>('[data-detail]')!
+      const metaEl = this.querySelector<HTMLElement>('[data-detail-meta]')!
+      const titleEl = this.querySelector<HTMLElement>('[data-detail-title]')!
+      const noteEl = this.querySelector<HTMLElement>('[data-detail-note]')!
+
+      let selected: HTMLButtonElement | undefined
+      let hovered: HTMLButtonElement | undefined
+
+      const render = () => {
+        const active = hovered ?? selected
+        this.dataset.active = active ? 'true' : 'false'
+        detail.setAttribute('aria-hidden', String(!active))
+
+        for (const b of buttons) {
+          b.dataset.active = b === active ? 'true' : 'false'
+          b.setAttribute('aria-pressed', String(b === selected))
+        }
+
+        if (!active) return
+        const metaParts = [
+          active.dataset.category,
+          active.dataset.subtitle,
+        ].filter(Boolean)
+        metaEl.textContent = metaParts.join(' · ')
+        titleEl.textContent = active.dataset.title ?? ''
+        noteEl.textContent = active.dataset.note ?? ''
+      }
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          selected = selected === button ? undefined : button
+          if (!selected && hovered === button) hovered = undefined
+          render()
+        })
+        button.addEventListener('mouseenter', () => {
+          hovered = button
+          render()
+        })
+        button.addEventListener('focus', () => {
+          hovered = button
+          render()
+        })
+        button.addEventListener('mouseleave', () => {
+          if (hovered === button) hovered = undefined
+          render()
+        })
+        button.addEventListener('blur', () => {
+          if (hovered === button) hovered = undefined
+          render()
+        })
+      }
+
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && (selected || hovered)) {
+          selected = undefined
+          hovered = undefined
+          render()
+        }
       })
     }
   }
-  customElements.define('shelf-filter', ShelfFilter)
+  if (!customElements.get('shelf-showcase')) {
+    customElements.define('shelf-showcase', ShelfShowcase)
+  }
 </script>

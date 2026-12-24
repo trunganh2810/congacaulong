@@ -1,9 +1,16 @@
 ---
 import { withBase } from '@terrazzo/ui'
-import { LocationMap, Shelf, StackFolders } from '@terrazzo/portfolio'
+import {
+  LocationMap,
+  Shelf,
+  StackFolders,
+  yearsSince,
+} from '@terrazzo/portfolio'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { PAGES } from '../config.ts'
-import { FOLDERS, INTRO, PHOTOS, PLACES, SHELF } from '../data/about.ts'
+import { FOLDERS, INTRO, PLACES, SHELF } from '../data/about.ts'
+
+const initialYearsToken = `${yearsSince(INTRO.experienceSince)}+`
 ---
 
 <BaseLayout title={PAGES.about.title} description={PAGES.about.description}>
@@ -30,17 +37,30 @@ import { FOLDERS, INTRO, PHOTOS, PLACES, SHELF } from '../data/about.ts'
         <div>
           <h1
             id="about-heading"
-            class="text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-6xl"
+            class="leading-[1.1] font-semibold tracking-[-0.03em] whitespace-nowrap text-[clamp(1.35rem,6.2vw,2.25rem)] md:text-[clamp(1.6rem,3.3vw,2.5rem)]"
           >
             {INTRO.greeting}
           </h1>
 
-          <div class="mt-10 space-y-7 sm:mt-12">
-            {INTRO.paragraphs.map((paragraph) => (
-              <p class="text-foreground/70 text-[1.0625rem] leading-[1.8] sm:text-lg sm:leading-[1.85]">
-                {paragraph}
-              </p>
-            ))}
+          <div class="mt-8 space-y-5 sm:mt-10">
+            {INTRO.paragraphs.map((paragraph) => {
+              const tokenIndex = paragraph.indexOf(initialYearsToken)
+              return (
+                <p class="text-foreground/70 text-justify text-[0.9375rem] leading-[1.75] sm:text-base sm:leading-[1.8]">
+                  {tokenIndex >= 0 ? (
+                    <>
+                      {paragraph.slice(0, tokenIndex)}
+                      <live-years data-since={INTRO.experienceSince}>
+                        {initialYearsToken}
+                      </live-years>
+                      {paragraph.slice(tokenIndex + initialYearsToken.length)}
+                    </>
+                  ) : (
+                    paragraph
+                  )}
+                </p>
+              )
+            })}
           </div>
 
           <p class="text-muted-foreground mt-10 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
@@ -62,49 +82,29 @@ import { FOLDERS, INTRO, PHOTOS, PLACES, SHELF } from '../data/about.ts'
 
     <LocationMap places={PLACES} />
 
-    <section id="shelf" class="mx-auto w-full max-w-4xl px-5 py-16 sm:py-20">
-      <Shelf items={SHELF} />
-    </section>
-
     <section
-      class="mx-auto w-full max-w-4xl px-5 pt-4 pb-24 sm:pb-32"
-      aria-labelledby="photos-heading"
+      id="shelf"
+      class="mx-auto w-full max-w-4xl px-5 py-16 pb-24 sm:py-20 sm:pb-28"
     >
-      <div class="flex items-baseline justify-between gap-4">
-        <h2
-          id="photos-heading"
-          class="text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          {PHOTOS.title}
-        </h2>
-        <a
-          href={withBase(PHOTOS.link.href)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-muted-foreground hover:text-foreground font-mono text-xs tracking-wide transition-colors"
-        >
-          {PHOTOS.link.label}
-        </a>
-      </div>
-
-      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-        {PHOTOS.categories.map((cat) => (
-          <li>
-            <a
-              href={withBase(cat.href)}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-muted-foreground hover:text-foreground font-mono text-sm tracking-[0.08em] uppercase transition-colors"
-            >
-              {cat.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <p class="text-foreground/65 mt-8 max-w-md text-base leading-relaxed">
-        {PHOTOS.text}
-      </p>
+      <Shelf items={SHELF} />
     </section>
   </main>
 </BaseLayout>
+
+<script>
+  import { yearsSince } from '../../packages/portfolio/lib.ts'
+
+  class LiveYears extends HTMLElement {
+    connectedCallback() {
+      const since = this.dataset.since
+      if (!since) return
+      const [sy, sm, sd] = since.split('-').map(Number)
+      if (!sy || !sm || !sd) return
+      this.textContent = `${yearsSince(since)}+`
+    }
+  }
+
+  if (!customElements.get('live-years')) {
+    customElements.define('live-years', LiveYears)
+  }
+</script>

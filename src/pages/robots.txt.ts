@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { withBase } from '@terrazzo/ui'
+import { withBase } from '../../packages/ui/url.ts'
 
 export const GET: APIRoute = ({ site }) =>
   new Response(

@@ -79,12 +79,12 @@ const { folders } = Astro.props
 
 <style>
   .tab {
-    background: #d6c4a3;
+    background: #c4ac84;
     transition: background-color 0.3s;
   }
   .body {
-    background: #f3e6cc;
-    color: #3a3126;
+    background: #e5d2ae;
+    color: #2e251b;
     transition: all 0.3s;
   }
   .open-label {
@@ -99,12 +99,12 @@ const { folders } = Astro.props
   }
 
   .folder:is(:hover, :focus-visible, [aria-pressed='true']) .tab {
-    background: #c4a574;
+    background: #b08f5c;
   }
   .folder:is(:hover, :focus-visible, [aria-pressed='true']) .body {
     transform: translateY(-6px);
-    background: #e8d7b5;
-    color: #2a2218;
+    background: #d9bf91;
+    color: #221a12;
     box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.55);
   }
   .folder:is(:hover, :focus-visible, [aria-pressed='true']) .open-label {

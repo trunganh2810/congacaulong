@@ -8,7 +8,7 @@ export const SITE = {
   /** Your name; used as the site title. */
   title: 'Anh Le Trung',
   description:
-    'Product engineer in Lisbon. Design systems, web apps, and small tools that ship.',
+    'Senior software engineer in Hanoi, Vietnam. Backend systems, event-driven microservices, and cloud-native architecture on AWS.',
   footerDescription:
     'congacaulong is my personal website where I showcase my work experience and share my knowledge and insights on software engineering',
   /** Default author on posts and in feeds. */
@@ -50,12 +50,12 @@ export const PAGES = {
   about: {
     title: 'About',
     description:
-      'Product engineer in Lisbon. Bio, stack, and life outside code.',
+      'Senior software engineer in Hanoi, Vietnam. Bio, stack, and life outside code.',
   },
   work: {
     title: 'Work',
     description:
-      'I build design systems and the web apps that use them, and lead projects from the first sketch to the production release.',
+      'Started with mobile applications, grew through international enterprise projects across Singapore and the US, and now specialize in scalable backend services and cloud-native distributed systems on AWS — leading architecture POCs, production releases, and cloud cost optimization.',
   },
   experiments: {
     title: 'Experiments',

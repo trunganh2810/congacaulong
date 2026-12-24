@@ -1,6 +1,7 @@
 ---
 import { BrandIcon, withBase } from '@terrazzo/ui'
 import BentoTile from './BentoTile.astro'
+import { formatDurationParts } from '../lib.ts'
 import type { Identity } from '../types.ts'
 
 type Props = Identity
@@ -47,7 +48,7 @@ const {
       </div>
       <div class="identity-info">
         <h1 class="bento-wake bento-wake-title">
-          {name}<span>.</span>
+          {name}
         </h1>
         <p class="identity-role">{role}</p>
         <div class="identity-socials">
@@ -94,23 +95,45 @@ const {
     )}
   </div>
   <dl class="identity-meta">
-    {meta.map((item, i) => (
-      <div class="bento-wake bento-wake-up" style={`--wake-delay: ${i * 50}ms`}>
-        <dt>{item.label}</dt>
-        <dd>{item.value}</dd>
-      </div>
-    ))}
+    {meta.map((item, i) => {
+      const initial = item.since ? formatDurationParts(item.since) : null
+      return (
+        <div
+          class="bento-wake bento-wake-up"
+          style={`--wake-delay: ${i * 50}ms`}
+        >
+          <dt>{item.label}</dt>
+          <dd>
+            {item.since && initial ? (
+              <live-duration data-since={item.since} class="live-duration">
+                <span data-live-date class="live-date">
+                  {initial.dateText}
+                </span>
+                <span data-live-time class="live-time">
+                  {initial.timeText}
+                </span>
+              </live-duration>
+            ) : (
+              item.value
+            )}
+          </dd>
+        </div>
+      )
+    })}
   </dl>
 </BentoTile>
 
 <style>
   :global(.identity-tile) {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(225px, 255px);
     background: hsl(var(--card));
   }
   .identity-copy {
-    padding: 34px 34px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 34px;
     min-width: 0;
   }
   .identity-eyebrow {
@@ -188,9 +211,10 @@ const {
   .identity-description {
     margin-top: 24px;
     color: hsl(var(--muted-foreground));
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.7;
-    max-width: 42ch;
+    text-align: justify;
+    max-width: 56ch;
   }
   .identity-actions {
     display: flex;
@@ -250,10 +274,16 @@ const {
   }
   .identity-meta {
     display: flex;
-    flex-wrap: wrap;
-    gap: 16px 38px;
-    border-top: 1px solid hsl(var(--border));
-    padding: 20px 34px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    border-left: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary) / 0.22);
+    padding: 34px 22px;
+  }
+  .identity-meta > div + div {
+    padding-top: 20px;
+    border-top: 1px solid hsl(var(--border) / 0.7);
   }
   dt {
     color: hsl(var(--muted-foreground));
@@ -265,15 +295,39 @@ const {
   dd {
     font-size: 0.875rem;
     font-weight: 500;
+    line-height: 1.45;
     margin-top: 5px;
     text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-duration {
+    display: block;
+  }
+  .live-date {
+    display: block;
+    font-size: clamp(0.7rem, 1.05vw, 0.8rem);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .live-time {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: hsl(var(--muted-foreground));
+    letter-spacing: 0.04em;
+    text-transform: none;
     font-variant-numeric: tabular-nums;
   }
   a:focus-visible {
     outline: 2px solid hsl(var(--primary));
     outline-offset: 4px;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 767px) {
+    :global(.identity-tile) {
+      grid-template-columns: 1fr;
+    }
     .identity-copy {
       padding: 26px;
     }
@@ -288,8 +342,59 @@ const {
       max-width: none;
     }
     .identity-meta {
-      padding: 20px 26px;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
       gap: 16px 24px;
+      border-left: 0;
+      border-top: 1px solid hsl(var(--border));
+      background: transparent;
+      padding: 20px 26px;
+    }
+    .identity-meta > div + div {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .live-date {
+      font-size: 0.8125rem;
     }
   }
 </style>
+
+<script>
+  import { formatDurationParts } from '../lib.ts'
+
+  class LiveDuration extends HTMLElement {
+    private timer?: number
+
+    connectedCallback() {
+      const since = this.dataset.since
+      if (!since) return
+      const [sy, sm, sd] = since.split('-').map(Number)
+      if (!sy || !sm || !sd) return
+
+      const dateEl = this.querySelector<HTMLElement>('[data-live-date]')
+      const timeEl = this.querySelector<HTMLElement>('[data-live-time]')
+
+      const update = () => {
+        const { dateText, timeText } = formatDurationParts(since)
+        if (dateEl) dateEl.textContent = dateText
+        if (timeEl) timeEl.textContent = timeText
+      }
+
+      update()
+      this.timer = window.setInterval(update, 1000)
+    }
+
+    disconnectedCallback() {
+      if (this.timer !== undefined) {
+        window.clearInterval(this.timer)
+        this.timer = undefined
+      }
+    }
+  }
+
+  if (!customElements.get('live-duration')) {
+    customElements.define('live-duration', LiveDuration)
+  }
+</script>

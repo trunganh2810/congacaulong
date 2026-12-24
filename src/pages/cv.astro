@@ -1,0 +1,1105 @@
+---
+import { withBase } from '@terrazzo/ui'
+import { formatCertificateTitle } from '../../packages/portfolio/cv.ts'
+import {
+  flattenSkill,
+  formatMonthYear,
+  yearsSince,
+} from '../../packages/portfolio/lib.ts'
+import '../styles/global.css'
+import { SITE } from '../config.ts'
+import { EDUCATION, FEATURED, IDENTITY } from '../data/home.ts'
+import { INTRO } from '../data/about.ts'
+import { HIGHLIGHTS, PROJECTS, ROLES } from '../data/work.ts'
+
+const location =
+  IDENTITY.meta.find((m) => m.label.toLowerCase() === 'based')?.value ??
+  'Hanoi, Vietnam'
+
+const summaryText = INTRO.paragraphs[0]
+const initialYearsToken = `${yearsSince(INTRO.experienceSince)}+`
+const summaryTokenIndex = summaryText.indexOf(initialYearsToken)
+
+const skillLines = [
+  { label: 'Backend', value: 'Java, Spring Boot, Python, Microservices' },
+  {
+    label: 'Distributed',
+    value: 'Kafka, Amazon SNS & SQS, Azure Service Bus',
+  },
+  { label: 'Databases', value: 'PostgreSQL, Redis, MongoDB' },
+  {
+    label: 'Cloud & DevOps',
+    value:
+      'Docker, CI/CD, Jenkins, GitLab CI, Keycloak, ELK, AWS (RDS, MSK, KMS, EKS, CloudWatch, Lambda, S3, OpenSearch, DocumentDB, EMR), Azure (Azure Redis Cache, Azure Blob Storage, Azure PostgreSQL)',
+  },
+  { label: 'Frontend', value: 'TypeScript, JavaScript, ReactJS' },
+  { label: 'Automation Testing', value: 'Robot' },
+]
+
+const sectionToggles = [
+  { key: 'certifications', label: 'Certifications' },
+  { key: 'highlights', label: 'Highlights' },
+  { key: 'projects', label: 'Projects' },
+]
+
+const contactToggles = [
+  { key: 'email', label: 'Email' },
+  { key: 'phone', label: 'Phone' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'github', label: 'GitHub' },
+  { key: 'website', label: 'Website' },
+]
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.title} - {SITE.jobTitle} - CV</title>
+    <meta
+      name="description"
+      content={`Printable CV of ${SITE.title}, ${SITE.jobTitle} in ${location}.`}
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body class="cv-body bg-background text-foreground font-sans antialiased">
+    <!-- Screen-only control toolbar -->
+    <div class="cv-toolbar sticky top-0 z-30 mx-auto w-full max-w-[210mm] px-3 pt-4 sm:px-0 sm:pt-5">
+      <div class="border-border/80 bg-card/95 rounded-2xl border p-3.5 shadow-[0_14px_34px_-22px_rgba(28,24,20,0.3)] backdrop-blur sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            class="flex flex-wrap items-center gap-2"
+            aria-label="CV navigation"
+          >
+            <a
+              href={withBase('/work/')}
+              class="border-border/80 bg-secondary/50 text-foreground hover:border-primary/40 hover:bg-secondary hover:text-primary inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Back to Work</span>
+            </a>
+            <a
+              href={withBase('/')}
+              class="border-border/70 text-muted-foreground hover:border-primary/40 hover:bg-secondary/50 hover:text-foreground inline-flex items-center rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors"
+            >
+              Home
+            </a>
+            <span class="border-primary/25 bg-primary/8 text-primary hidden items-center rounded-full border px-2.5 py-0.5 font-mono text-[0.65rem] font-medium tracking-[0.08em] uppercase sm:inline-flex">
+              A4 · Print Preview
+            </span>
+          </nav>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-open-contact-modal
+              class="border-border/80 bg-card text-foreground hover:border-primary/50 hover:bg-secondary/60 hover:text-primary focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 font-mono text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            >
+              <svg
+                class="size-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
+              </svg>
+              <span>Edit contact</span>
+            </button>
+
+            <button
+              type="button"
+              data-print-cv
+              class="bg-foreground text-background hover:bg-primary hover:text-primary-foreground focus-visible:ring-primary inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-medium tracking-wide shadow-sm transition-all duration-200 outline-none hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-0"
+            >
+              <svg
+                class="size-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+                <rect x="6" y="14" width="12" height="8" rx="1" />
+              </svg>
+              <span>Print / Save PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="border-border/70 bg-secondary/40 mt-3 flex flex-col gap-2.5 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-muted-foreground mr-1 font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase">
+              Sections
+            </span>
+            {sectionToggles.map((item) => (
+              <label class="cv-pill">
+                <input
+                  type="checkbox"
+                  checked
+                  data-toggle-section={item.key}
+                  class="sr-only"
+                />
+                <span class="cv-pill-check" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2.5 6.2 5 8.7 9.5 3.5" />
+                  </svg>
+                </span>
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+
+          <span
+            class="bg-border hidden h-5 w-px sm:inline-block"
+            aria-hidden="true"
+          />
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-muted-foreground mr-1 font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase">
+              Contact
+            </span>
+            {contactToggles.map((item) => (
+              <label class="cv-pill">
+                <input
+                  type="checkbox"
+                  data-toggle-contact={item.key}
+                  class="sr-only"
+                />
+                <span class="cv-pill-check" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2.5 6.2 5 8.7 9.5 3.5" />
+                  </svg>
+                </span>
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <p class="text-muted-foreground mt-2.5 flex items-center gap-1.5 font-mono text-[0.66rem]">
+          <svg
+            class="text-primary/80 size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span>
+            Contact info is entered manually and saved only in your browser. In
+            the print dialog, choose <strong class="text-foreground">Save as PDF</strong> and
+            uncheck <strong class="text-foreground">Headers and footers</strong>.
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Manual-entry contact modal (screen-only) -->
+    <dialog
+      class="cv-modal border-border bg-card text-foreground w-[calc(100%-2rem)] max-w-md rounded-2xl border p-0 shadow-2xl"
+      data-contact-modal
+      aria-labelledby="cv-contact-modal-title"
+    >
+      <form class="p-6" data-contact-form>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2
+              id="cv-contact-modal-title"
+              class="text-lg font-semibold tracking-tight"
+            >
+              Contact info for CV
+            </h2>
+            <p class="text-muted-foreground mt-1 text-xs leading-relaxed">
+              Stored only in your browser — not published on the website.
+            </p>
+          </div>
+          <button
+            type="button"
+            data-close-contact-modal
+            aria-label="Close"
+            class="border-border/80 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground focus-visible:ring-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-sm leading-none transition-colors outline-none focus-visible:ring-2"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-3.5">
+          <div>
+            <label
+              for="cv-input-email"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              Email
+            </label>
+            <input
+              id="cv-input-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+
+          <div>
+            <label
+              for="cv-input-phone"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              Phone
+            </label>
+            <input
+              id="cv-input-phone"
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              placeholder="+84 9xx xxx xxx"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+
+          <div>
+            <label
+              for="cv-input-linkedin"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              LinkedIn
+            </label>
+            <input
+              id="cv-input-linkedin"
+              name="linkedin"
+              type="text"
+              placeholder="linkedin.com/in/your-handle"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+
+          <div>
+            <label
+              for="cv-input-github"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              GitHub
+            </label>
+            <input
+              id="cv-input-github"
+              name="github"
+              type="text"
+              placeholder="github.com/your-handle"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+
+          <div>
+            <label
+              for="cv-input-website"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              Website
+            </label>
+            <input
+              id="cv-input-website"
+              name="website"
+              type="text"
+              placeholder="yourwebsite.dev"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+        </div>
+
+        <div class="border-border/70 mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+          <button
+            type="button"
+            data-clear-contact
+            class="text-muted-foreground hover:text-foreground cursor-pointer px-1 py-1.5 font-mono text-xs underline-offset-4 transition-colors hover:underline"
+          >
+            Clear all
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-close-contact-modal
+              class="border-border/80 bg-card text-foreground hover:bg-secondary/60 cursor-pointer rounded-lg border px-3.5 py-2 font-mono text-xs font-medium transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="bg-foreground text-background hover:bg-primary hover:text-primary-foreground cursor-pointer rounded-lg px-4 py-2 font-mono text-xs font-medium transition-colors"
+            >
+              Save &amp; apply
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ResumeWorded-style monochrome A4 sheet -->
+    <main class="cv-wrapper mx-auto my-5 w-full max-w-[210mm] px-3 sm:my-6 sm:px-0">
+      <article class="cv-sheet border border-[#dcdcdc] bg-white text-black shadow-[0_18px_50px_-28px_rgba(28,24,20,0.3)]">
+        <!-- Header -->
+        <header class="cv-header">
+          <h1 class="cv-name">{SITE.title}</h1>
+          <p class="cv-contact">
+            <span class="cv-contact-item" data-cv-contact="location">
+              {location}
+            </span>
+            <span class="cv-contact-item" data-cv-contact="phone" hidden>
+              <span data-contact-text></span>
+            </span>
+            <span class="cv-contact-item" data-cv-contact="email" hidden>
+              <a class="cv-link" data-contact-link></a>
+            </span>
+            <span class="cv-contact-item" data-cv-contact="linkedin" hidden>
+              <a
+                class="cv-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-contact-link
+              ></a>
+            </span>
+            <span class="cv-contact-item" data-cv-contact="github" hidden>
+              <a
+                class="cv-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-contact-link
+              ></a>
+            </span>
+            <span class="cv-contact-item" data-cv-contact="website" hidden>
+              <a
+                class="cv-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-contact-link
+              ></a>
+            </span>
+          </p>
+        </header>
+
+        <p class="cv-summary">
+          {summaryTokenIndex >= 0 ? (
+            <>
+              {summaryText.slice(0, summaryTokenIndex)}
+              <live-years data-since={INTRO.experienceSince}>
+                {initialYearsToken}
+              </live-years>
+              {summaryText.slice(summaryTokenIndex + initialYearsToken.length)}
+            </>
+          ) : (
+            summaryText
+          )}
+        </p>
+
+        <!-- Professional Experience -->
+        <section class="cv-section">
+          <h2 class="cv-heading">Professional Experience</h2>
+          <div class="cv-entries">
+            {ROLES.map((role) => {
+              const bullets =
+                role.sections?.flatMap((sec) => sec.items) ??
+                (role.summary ? [role.summary] : [])
+              return (
+                <div class="cv-block">
+                  <div class="cv-entry-top">
+                    <span class="cv-entry-org">{role.company}</span>
+                    <span class="cv-entry-date">
+                      {formatMonthYear(role.start)} –{' '}
+                      {role.end ? formatMonthYear(role.end) : 'Present'}
+                    </span>
+                  </div>
+                  <p class="cv-entry-role">{role.title}</p>
+                  {bullets.length > 0 && (
+                    <ul class="cv-bullets">
+                      {bullets.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        <!-- Education -->
+        <section class="cv-section cv-block">
+          <h2 class="cv-heading">Education</h2>
+          <div class="cv-entry-top">
+            <span class="cv-entry-org">
+              {EDUCATION.school}
+              <span class="cv-entry-org-sub">, {location}</span>
+            </span>
+            <span class="cv-entry-date">{EDUCATION.period}</span>
+          </div>
+          <p class="cv-entry-role">{EDUCATION.degree}</p>
+        </section>
+
+        <!-- Certifications -->
+        {FEATURED.certificates && FEATURED.certificates.length > 0 && (
+          <section class="cv-section cv-block" data-cv-section="certifications">
+            <h2 class="cv-heading">Certifications</h2>
+            <ul class="cv-certs">
+              {FEATURED.certificates.map((cert) => (
+                <li class="cv-cert-row">
+                  <span class="cv-cert-name">
+                    {formatCertificateTitle(cert.name, cert.level)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <!-- Selected Highlights -->
+        <section class="cv-section" data-cv-section="highlights">
+          <h2 class="cv-heading">Selected Highlights</h2>
+          <div class="cv-entries">
+            {HIGHLIGHTS.map((item) => (
+              <div class="cv-block">
+                <div class="cv-entry-top">
+                  <span class="cv-entry-org">{item.title}</span>
+                  <span class="cv-entry-date">{item.context}</span>
+                </div>
+                <ul class="cv-bullets">
+                  <li>
+                    <strong>Problem:</strong> {item.problem}
+                  </li>
+                  <li>
+                    <strong>Approach:</strong> {item.approach}
+                  </li>
+                  <li>
+                    <strong>Result:</strong> {item.result}
+                  </li>
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Key Projects -->
+        <section class="cv-section" data-cv-section="projects">
+          <h2 class="cv-heading">Key Projects</h2>
+          <div class="cv-entries">
+            {PROJECTS.map((project) => (
+              <div class="cv-block">
+                <div class="cv-entry-top">
+                  <span class="cv-entry-org">
+                    {project.title}
+                    {project.context ? `, ${project.context}` : ''}
+                  </span>
+                  <span class="cv-entry-date">{project.duration}</span>
+                </div>
+                <p class="cv-entry-role">
+                  {project.role}
+                  {project.teamSize && (
+                    <span class="cv-entry-sub"> · {project.teamSize}</span>
+                  )}
+                </p>
+                <p class="cv-project-desc">
+                  <strong>Description:</strong> {project.summary}
+                </p>
+                <p class="cv-project-sublabel">Responsibilities:</p>
+                <ul class="cv-bullets">
+                  {project.responsibilities.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+                <p class="cv-project-stack">
+                  <strong>Tech Stack:</strong>{' '}
+                  {project.stack.map(flattenSkill).join(', ')}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Skills -->
+        <section class="cv-section cv-block">
+          <h2 class="cv-heading">Skills</h2>
+          <div class="cv-skills">
+            {skillLines.map((line) => (
+              <p>
+                <strong>{line.label}:</strong> {line.value}
+              </p>
+            ))}
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <style>
+      /* Toolbar toggle pills */
+      .cv-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px 4px 7px;
+        border-radius: 9999px;
+        border: 1px solid hsl(var(--border));
+        background: hsl(var(--card));
+        color: hsl(var(--muted-foreground));
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          border-color 180ms ease,
+          background-color 180ms ease,
+          color 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      .cv-pill:hover {
+        border-color: hsl(var(--primary) / 0.45);
+        color: hsl(var(--foreground));
+      }
+
+      .cv-pill:has(input:focus-visible) {
+        outline: 2px solid hsl(var(--primary));
+        outline-offset: 2px;
+      }
+
+      .cv-pill-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        border: 1px solid hsl(var(--border));
+        background: hsl(var(--background));
+        color: hsl(var(--primary-foreground));
+        transition:
+          border-color 180ms ease,
+          background-color 180ms ease;
+      }
+
+      .cv-pill-check svg {
+        width: 9px;
+        height: 9px;
+        opacity: 0;
+        transform: scale(0.75);
+        transition:
+          opacity 160ms ease,
+          transform 160ms ease;
+      }
+
+      .cv-pill:has(input:checked) {
+        border-color: hsl(var(--primary) / 0.45);
+        background: hsl(var(--primary) / 0.1);
+        color: hsl(var(--foreground));
+      }
+
+      .cv-pill:has(input:checked) .cv-pill-check {
+        border-color: hsl(var(--primary));
+        background: hsl(var(--primary));
+      }
+
+      .cv-pill:has(input:checked) .cv-pill-check svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Contact modal */
+      .cv-modal {
+        margin: auto;
+      }
+
+      .cv-modal::backdrop {
+        background: rgba(28, 24, 20, 0.45);
+        backdrop-filter: blur(4px);
+      }
+
+      .cv-modal[open] {
+        animation: cv-modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes cv-modal-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .cv-sheet {
+        padding: 15mm 16mm;
+        color: #111111;
+        background: #ffffff;
+        font-family:
+          'Segoe UI',
+          -apple-system,
+          BlinkMacSystemFont,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        font-size: 9.3pt;
+        line-height: 1.46;
+      }
+
+      /* Header */
+      .cv-header {
+        text-align: center;
+        border-bottom: 1px solid #000000;
+        padding-bottom: 7px;
+      }
+
+      .cv-name {
+        margin: 0;
+        font-size: 17.5pt;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.15;
+        text-transform: uppercase;
+        color: #000000;
+      }
+
+      .cv-contact {
+        margin: 4px 0 0;
+        font-size: 8.6pt;
+        line-height: 1.5;
+        color: #1a1a1a;
+      }
+
+      .cv-contact-item:not([hidden]) ~ .cv-contact-item:not([hidden])::before {
+        content: '•';
+        margin: 0 6px;
+        color: #555555;
+      }
+
+      .cv-link {
+        color: #1a1a1a;
+        text-decoration: none;
+      }
+
+      .cv-link:hover {
+        text-decoration: underline;
+      }
+
+      .cv-summary {
+        max-width: 92%;
+        margin: 10px auto 0;
+        text-align: center;
+        font-size: 9.2pt;
+        line-height: 1.48;
+        color: #1a1a1a;
+      }
+
+      /* Section headings */
+      .cv-section {
+        margin-top: 15px;
+      }
+
+      .cv-heading {
+        margin: 0 0 8px;
+        padding-bottom: 3px;
+        text-align: center;
+        font-size: 9.8pt;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        color: #000000;
+        border-bottom: 1px solid #000000;
+      }
+
+      .cv-entries {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .cv-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .cv-entry-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 9.8pt;
+        line-height: 1.35;
+        color: #111111;
+      }
+
+      .cv-entry-org {
+        font-weight: 700;
+        font-size: 10.6pt;
+        letter-spacing: -0.01em;
+        color: #000000;
+      }
+
+      .cv-entry-org-sub {
+        font-weight: 400;
+        font-size: 9.3pt;
+        letter-spacing: 0;
+        color: #444444;
+      }
+
+      .cv-entry-date {
+        flex-shrink: 0;
+        font-size: 9.1pt;
+        color: #2a2a2a;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      .cv-entry-role {
+        margin: 1px 0 4px;
+        font-size: 9.3pt;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #3a3a3a;
+      }
+
+      .cv-entry-sub {
+        font-weight: 400;
+        color: #2a2a2a;
+      }
+
+      .cv-bullets {
+        list-style: disc;
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .cv-bullets li {
+        margin: 2px 0;
+        color: #1a1a1a;
+      }
+
+      /* Key Projects detail labels */
+      .cv-project-desc {
+        margin: 2px 0 3px;
+        font-size: 9.2pt;
+        line-height: 1.45;
+        color: #1a1a1a;
+      }
+
+      .cv-project-sublabel {
+        margin: 3px 0 1px;
+        font-size: 9.2pt;
+        font-weight: 700;
+        color: #000000;
+      }
+
+      .cv-project-stack {
+        margin: 4px 0 0;
+        font-size: 9pt;
+        line-height: 1.45;
+        color: #1a1a1a;
+      }
+
+      /* Certifications */
+      .cv-certs {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .cv-cert-row {
+        font-size: 9.3pt;
+        line-height: 1.4;
+      }
+
+      .cv-cert-name {
+        font-weight: 400;
+        color: #1a1a1a;
+      }
+
+      /* Skills (plain lines, no bullets) */
+      .cv-skills {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 9.2pt;
+        line-height: 1.48;
+        color: #1a1a1a;
+      }
+
+      .cv-skills p {
+        margin: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cv-modal[open] {
+          animation: none;
+        }
+      }
+
+      @media (max-width: 639px) {
+        .cv-sheet {
+          padding: 20px;
+        }
+
+        .cv-summary {
+          max-width: 100%;
+        }
+
+        .cv-entry-top {
+          flex-direction: column;
+          gap: 1px;
+        }
+
+        .cv-entry-date {
+          text-align: left;
+          font-size: 8.8pt;
+          color: #444444;
+        }
+      }
+
+      @page {
+        size: A4;
+        margin: 12mm 14mm;
+      }
+
+      @media print {
+        :global(html),
+        :global(body) {
+          background: #ffffff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .cv-toolbar,
+        .cv-modal {
+          display: none !important;
+        }
+
+        .cv-wrapper {
+          max-width: none !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        .cv-sheet {
+          border: 0 !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+        }
+
+        .cv-link {
+          color: #1a1a1a !important;
+          text-decoration: none !important;
+        }
+      }
+    </style>
+
+    <script>
+      import {
+        applyContactFormSubmission,
+        clearContactState,
+        CV_CONTACT_KEYS,
+        emptyContactEnabled,
+        emptyContactValues,
+        formatDisplayUrl,
+        loadContactState,
+        saveContactState,
+        toSafeUrl,
+        type ContactKey,
+      } from '../../packages/portfolio/cv.ts'
+      import { yearsSince } from '../../packages/portfolio/lib.ts'
+
+      let state = loadContactState()
+
+      const modal = document.querySelector<HTMLDialogElement>(
+        '[data-contact-modal]',
+      )
+      const form = document.querySelector<HTMLFormElement>('[data-contact-form]')
+      const openModalBtn = document.querySelector<HTMLButtonElement>(
+        '[data-open-contact-modal]',
+      )
+      const closeModalBtns = document.querySelectorAll<HTMLButtonElement>(
+        '[data-close-contact-modal]',
+      )
+      const clearBtn = document.querySelector<HTMLButtonElement>(
+        '[data-clear-contact]',
+      )
+      const printBtn = document.querySelector<HTMLButtonElement>(
+        '[data-print-cv]',
+      )
+
+      const renderContact = () => {
+        for (const key of CV_CONTACT_KEYS) {
+          const value = state.values[key]
+          const show = Boolean(value) && state.enabled[key]
+          const container = document.querySelector<HTMLElement>(
+            `[data-cv-contact="${key}"]`,
+          )
+          const checkbox = document.querySelector<HTMLInputElement>(
+            `[data-toggle-contact="${key}"]`,
+          )
+
+          if (checkbox) checkbox.checked = show
+          if (!container) continue
+
+          container.hidden = !show
+          if (!show) continue
+
+          if (key === 'phone') {
+            const textEl =
+              container.querySelector<HTMLElement>('[data-contact-text]')
+            if (textEl) textEl.textContent = value
+          } else {
+            const linkEl =
+              container.querySelector<HTMLAnchorElement>('[data-contact-link]')
+            if (!linkEl) continue
+            if (key === 'email') {
+              linkEl.textContent = value
+              linkEl.href = `mailto:${value}`
+            } else {
+              linkEl.textContent = formatDisplayUrl(value)
+              const safeHref = toSafeUrl(value)
+              if (safeHref) {
+                linkEl.href = safeHref
+              } else {
+                linkEl.removeAttribute('href')
+              }
+            }
+          }
+        }
+      }
+
+      const fillForm = () => {
+        if (!form) return
+        for (const key of CV_CONTACT_KEYS) {
+          const input = form.elements.namedItem(key)
+          if (input instanceof HTMLInputElement) {
+            input.value = state.values[key]
+          }
+        }
+      }
+
+      const openModal = (focusKey?: ContactKey) => {
+        if (!modal) return
+        fillForm()
+        modal.showModal()
+        if (focusKey && form) {
+          const input = form.elements.namedItem(focusKey)
+          if (input instanceof HTMLInputElement) input.focus()
+        }
+      }
+
+      // Section toggles
+      const sectionToggles = document.querySelectorAll<HTMLInputElement>(
+        '[data-toggle-section]',
+      )
+      for (const toggle of sectionToggles) {
+        const key = toggle.dataset.toggleSection
+        const section = document.querySelector<HTMLElement>(
+          `[data-cv-section="${key}"]`,
+        )
+        if (!section) continue
+        toggle.addEventListener('change', () => {
+          section.hidden = !toggle.checked
+        })
+      }
+
+      // Contact toggles
+      for (const key of CV_CONTACT_KEYS) {
+        const checkbox = document.querySelector<HTMLInputElement>(
+          `[data-toggle-contact="${key}"]`,
+        )
+        checkbox?.addEventListener('change', () => {
+          if (checkbox.checked && !state.values[key]) {
+            checkbox.checked = false
+            openModal(key)
+            return
+          }
+          state.enabled[key] = checkbox.checked
+          saveContactState(state.values, state.enabled)
+          renderContact()
+        })
+      }
+
+      // Modal actions
+      openModalBtn?.addEventListener('click', () => openModal())
+      for (const btn of closeModalBtns) {
+        btn.addEventListener('click', () => modal?.close())
+      }
+      modal?.addEventListener('click', (event) => {
+        if (event.target === modal) modal.close()
+      })
+
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const incoming: Partial<Record<ContactKey, string>> = {}
+        for (const key of CV_CONTACT_KEYS) {
+          const input = form.elements.namedItem(key)
+          incoming[key] = input instanceof HTMLInputElement ? input.value : ''
+        }
+        state = applyContactFormSubmission(state, incoming)
+        saveContactState(state.values, state.enabled)
+        renderContact()
+        modal?.close()
+      })
+
+      clearBtn?.addEventListener('click', () => {
+        state = { values: emptyContactValues(), enabled: emptyContactEnabled() }
+        clearContactState()
+        fillForm()
+        renderContact()
+      })
+
+      printBtn?.addEventListener('click', () => window.print())
+
+      renderContact()
+
+      class LiveYears extends HTMLElement {
+        connectedCallback() {
+          const since = this.dataset.since
+          if (!since) return
+          const [sy, sm, sd] = since.split('-').map(Number)
+          if (!sy || !sm || !sd) return
+          this.textContent = `${yearsSince(since)}+`
+        }
+      }
+
+      if (!customElements.get('live-years')) {
+        customElements.define('live-years', LiveYears)
+      }
+    </script>
+  </body>
+</html>

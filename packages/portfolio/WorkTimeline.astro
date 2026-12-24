@@ -3,7 +3,8 @@
  * Roles grouped by company. Roles with a summary or sections expand and
  * collapse with <details>.
  */
-import { Icon } from '@terrazzo/ui'
+import { Icon, withBase } from '@terrazzo/ui'
+import { formatMonthYear, groupRolesByCompany } from './lib.ts'
 import type { Role } from './types.ts'
 
 interface Props {
@@ -11,27 +12,30 @@ interface Props {
 }
 
 const { roles } = Astro.props
-
-const companies = new Map<
-  string,
-  { url?: string; current: boolean; roles: Role[] }
->()
-for (const role of roles) {
-  const entry = companies.get(role.company) ?? { current: false, roles: [] }
-  entry.roles.push(role)
-  entry.url ??= role.companyUrl
-  entry.current ||= !role.end
-  companies.set(role.company, entry)
-}
+const companies = groupRolesByCompany(roles)
 ---
 
 <div>
-  {[...companies].map(([company, { url, current, roles }]) => (
+  {companies.map(({ company, url, avatar, current, roles }) => (
     <div class="border-border/70 space-y-4 border-t py-8">
       <div class="flex items-center gap-3">
-        <div class="flex size-6 shrink-0 items-center justify-center">
-          <span class="bg-muted-foreground/40 flex size-2 rounded-full" />
-        </div>
+        {avatar ? (
+          <span class="border-border/70 inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-white p-1.5 shadow-2xs">
+            <img
+              src={withBase(avatar)}
+              alt={company}
+              width="28"
+              height="28"
+              loading="lazy"
+              decoding="async"
+              class="size-full object-contain"
+            />
+          </span>
+        ) : (
+          <div class="flex size-6 shrink-0 items-center justify-center">
+            <span class="bg-muted-foreground/40 flex size-2 rounded-full" />
+          </div>
+        )}
         <h3 class="text-lg leading-snug font-semibold">
           {url ? (
             <a
@@ -95,10 +99,9 @@ for (const role of roles) {
                 )}
                 <div>
                   <dt class="sr-only">Employment period</dt>
-                  <dd class="flex items-center gap-0.5 tabular-nums">
-                    <span>{role.start.slice(0, 4)}</span>
-                    <span class="font-mono">-</span>
-                    <span>{role.end ? role.end.slice(0, 4) : 'Present'}</span>
+                  <dd class="tabular-nums">
+                    {formatMonthYear(role.start)} –{' '}
+                    {role.end ? formatMonthYear(role.end) : 'Present'}
                   </dd>
                 </div>
               </dl>
@@ -136,11 +139,66 @@ for (const role of roles) {
 
               {role.skills && role.skills.length > 0 && (
                 <ul class="flex flex-wrap gap-1.5 pt-3 pl-9">
-                  {role.skills.map((skill) => (
-                    <li class="bg-muted/50 text-muted-foreground inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs">
-                      {skill}
-                    </li>
-                  ))}
+                  {role.skills.map((rawSkill) => {
+                    const skill =
+                      typeof rawSkill === 'string'
+                        ? { label: rawSkill }
+                        : rawSkill
+                    const hasServices = Boolean(skill.services?.length)
+                    if (skill.highlight || hasServices) {
+                      return (
+                        <li class="skill-glow-wrap relative">
+                          <button
+                            type="button"
+                            class="skill-glow-chip inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#ea7b1c]/60 focus-visible:ring-offset-1"
+                            aria-label={
+                              hasServices
+                                ? `${skill.label} services: ${skill.services!.join(', ')}`
+                                : skill.label
+                            }
+                          >
+                            <span
+                              class="skill-glow-dot size-1.5 shrink-0 rounded-full"
+                              aria-hidden="true"
+                            />
+                            <span>{skill.label}</span>
+                            {hasServices && (
+                              <span
+                                class="skill-glow-chevron text-[0.65rem] leading-none"
+                                aria-hidden="true"
+                              >
+                                ▾
+                              </span>
+                            )}
+                          </button>
+                          {hasServices && (
+                            <div
+                              class="skill-popover-wrap"
+                              role="tooltip"
+                            >
+                              <div class="skill-popover bg-card rounded-xl border border-[#ea7b1c]/30 p-3 shadow-lg">
+                                <p class="text-muted-foreground mb-2 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+                                  {skill.label} services
+                                </p>
+                                <div class="flex flex-wrap gap-1.5">
+                                  {skill.services!.map((service) => (
+                                    <span class="border-border/80 bg-secondary/50 text-foreground inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[0.7rem]">
+                                      {service}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </li>
+                      )
+                    }
+                    return (
+                      <li class="bg-muted/50 text-muted-foreground inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs">
+                        {skill.label}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
@@ -160,9 +218,82 @@ for (const role of roles) {
   .role[open] .chevrons path {
     transform: scaleY(-1);
   }
+
+  .skill-glow-wrap {
+    z-index: 1;
+  }
+  .skill-glow-chip {
+    background: linear-gradient(135deg, #fff6ea 0%, #ffe6c7 100%);
+    border: 1px solid hsl(28 90% 52% / 0.65);
+    color: #9a3f06;
+    box-shadow: 0 0 10px -1px hsl(28 95% 52% / 0.45);
+    animation: skill-glow-pulse 2.4s ease-in-out infinite;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .skill-glow-dot {
+    background: #ea7b1c;
+    box-shadow: 0 0 6px hsl(28 95% 52% / 0.75);
+  }
+  .skill-glow-chevron {
+    transition: transform 0.2s ease;
+  }
+  .skill-popover-wrap {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    padding-top: 8px;
+    width: max-content;
+    max-width: min(18rem, 80vw);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0.2s ease;
+    z-index: 40;
+  }
+  .skill-glow-wrap:is(:hover, :focus-within) {
+    z-index: 30;
+  }
+  .skill-glow-wrap:is(:hover, :focus-within) .skill-glow-chip {
+    border-color: hsl(28 95% 48% / 0.9);
+    box-shadow: 0 0 16px 0 hsl(28 95% 52% / 0.7);
+    transform: translateY(-1px);
+  }
+  .skill-glow-wrap:is(:hover, :focus-within) .skill-glow-chevron {
+    transform: rotate(180deg);
+  }
+  .skill-glow-wrap:is(:hover, :focus-within) .skill-popover-wrap {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  @keyframes skill-glow-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 10px -1px hsl(28 95% 52% / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 16px 0 hsl(28 95% 52% / 0.72);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .chevrons path {
+    .chevrons path,
+    .skill-glow-chip,
+    .skill-glow-chevron,
+    .skill-popover-wrap {
       transition: none;
+    }
+    .skill-glow-chip {
+      animation: none;
     }
   }
 </style>

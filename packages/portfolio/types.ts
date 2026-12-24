@@ -15,7 +15,7 @@ export type Identity = {
   primary: Link
   secondary: Link
   location?: Link
-  meta: { label: string; value: string }[]
+  meta: { label: string; value: string; since?: string }[]
 }
 
 export type Now = {
@@ -30,6 +30,8 @@ export type CertificateItem = {
   shortName?: string
   level?: string
   image: string
+  /** Official provider certificate image shown on the back face on hover. */
+  certificateImage?: string
   href?: string
 }
 
@@ -55,6 +57,13 @@ export type StackItem = { name: string; useCases: string[] }
 
 export type IconLink = Link & { icon: IconName }
 
+export type InterestItem = {
+  label: string
+  detail?: string
+  icon: IconName
+  span?: 2
+}
+
 export type Experiment = {
   slug: string
   title: string
@@ -74,18 +83,28 @@ export type Experiment = {
 
 export type RoleSection = { title: string; items: string[] }
 
+export type RoleSkill =
+  | string
+  | {
+      label: string
+      highlight?: boolean
+      tone?: 'amber' | 'blue'
+      services?: string[]
+    }
+
 export type Role = {
   company: string
   companyUrl?: string
+  avatar?: string
   title: string
-  /** `YYYY-MM`; the timeline shows the year. */
+  /** `YYYY-MM`; the timeline formats as MMM YYYY. */
   start: string
   /** Leave out for a current role. */
   end?: string
   type?: string
   summary?: string
   sections?: RoleSection[]
-  skills?: string[]
+  skills?: RoleSkill[]
   /** Start collapsed instead of open. */
   collapsed?: boolean
 }
@@ -96,7 +115,20 @@ export type Highlight = {
   problem: string
   approach: string
   result: string
-  stack: string[]
+  stack?: string[]
+}
+
+export type ProjectItem = {
+  title: string
+  context?: string
+  summary: string
+  duration: string
+  teamSize: string
+  role: string
+  responsibilities: string[]
+  stack: RoleSkill[]
+  href?: string
+  repo?: string
 }
 
 export type Folder = { id: string; category: string; tools: string[] }
@@ -114,10 +146,9 @@ export type Place = {
 
 export type ShelfItem = {
   title: string
-  author: string
-  category: 'build' | 'craft' | 'life'
-  href: string
-  external?: boolean
+  subtitle: string
+  category?: string
+  note: string
 }
 
 export type LogEntry = { date: string; label: string; href?: string }
@@ -129,4 +160,11 @@ export type WritingItem = {
   date: string
   readingTime: string
   tags: string[]
+}
+
+export type EducationItem = {
+  school: string
+  degree: string
+  period: string
+  avatar: string
 }

@@ -1,0 +1,90 @@
+---
+import { withBase } from '@terrazzo/ui'
+import BentoTile from './BentoTile.astro'
+import type { EducationItem } from '../types.ts'
+
+type Props = EducationItem & {
+  title?: string
+  class?: string
+}
+
+const {
+  school,
+  degree,
+  period,
+  avatar,
+  title = 'Education',
+  class: className,
+} = Astro.props
+---
+
+<BentoTile
+  tile="education"
+  as="section"
+  class={['flex flex-col justify-between p-5 sm:p-5', className]
+    .filter(Boolean)
+    .join(' ')}
+  delay={100}
+  label={title}
+>
+  <div>
+    <h2 class="bento-wake bento-wake-title text-base font-semibold tracking-tight">
+      {title}
+    </h2>
+
+    <ol class="education-timeline mt-4">
+      <li class="education-entry bento-wake bento-wake-x">
+        <time class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide">
+          {period}
+        </time>
+        <span class="mt-1 flex min-w-0 items-center gap-2.5">
+          <span class="border-border/60 inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border shadow-2xs">
+            <img
+              src={withBase(avatar)}
+              alt={school}
+              width="32"
+              height="32"
+              loading="lazy"
+              decoding="async"
+              class="size-full object-cover"
+            />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="text-foreground block truncate text-sm leading-snug font-semibold tracking-tight">
+              {school}
+            </span>
+            <span class="text-muted-foreground block text-xs leading-snug">
+              {degree}
+            </span>
+          </span>
+        </span>
+      </li>
+    </ol>
+  </div>
+</BentoTile>
+
+<style>
+  .education-entry {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 0 20px;
+  }
+  .education-entry::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+  }
+  :global(.bento-tile:hover) .education-entry::after {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+  }
+</style>

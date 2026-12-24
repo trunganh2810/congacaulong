@@ -67,8 +67,11 @@ export type FeaturedJournal = {
 
 const WORDS_PER_MINUTE = 200
 
-export function isListedPost(entry: { data: { draft: boolean } }): boolean {
-  return import.meta.env.DEV || !entry.data.draft
+export function isListedPost(
+  entry: { data: { draft: boolean } },
+  isDev = Boolean(import.meta.env?.DEV),
+): boolean {
+  return isDev || !entry.data.draft
 }
 
 export function tagHref(tag: string): string {

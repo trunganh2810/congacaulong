@@ -1,19 +1,43 @@
 ---
-import { Highlights, WorkTimeline } from '@terrazzo/portfolio'
+import { withBase } from '@terrazzo/ui'
+import { Highlights, Projects, WorkTimeline } from '@terrazzo/portfolio'
 import PageLayout from '../layouts/PageLayout.astro'
 import { PAGES } from '../config.ts'
-import { FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
+import { FOCUS_AREAS, HIGHLIGHTS, PROJECTS, ROLES } from '../data/work.ts'
 ---
 
 <PageLayout title={PAGES.work.title} description={PAGES.work.description}>
   <Fragment slot="header">
-    <h1 class="scroll-m-20 text-3xl font-semibold tracking-tight sm:text-4xl">
-      {PAGES.work.title}
-    </h1>
-    <p class="text-muted-foreground mt-3 max-w-2xl text-base">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="scroll-m-20 text-3xl font-semibold tracking-tight sm:text-4xl">
+        {PAGES.work.title}
+      </h1>
+      <a
+        href={withBase('/cv/')}
+        data-astro-reload
+        class="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 font-mono text-xs font-medium tracking-wide shadow-sm transition-all duration-200 outline-none hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-0"
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        <span>Export CV</span>
+      </a>
+    </div>
+    <p class="text-muted-foreground mt-3 text-justify text-base leading-relaxed">
       {PAGES.work.description}
     </p>
-    <p class="text-muted-foreground mt-5 max-w-3xl text-sm leading-relaxed">
+    <p class="text-muted-foreground mt-5 text-sm leading-relaxed">
       <strong class="text-foreground font-semibold">Focus areas</strong>
       {FOCUS_AREAS}
     </p>
@@ -29,4 +53,5 @@ import { FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
     <WorkTimeline roles={ROLES} />
   </section>
   <Highlights highlights={HIGHLIGHTS} />
+  <Projects projects={PROJECTS} />
 </PageLayout>

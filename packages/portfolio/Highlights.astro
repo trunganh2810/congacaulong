@@ -35,26 +35,18 @@ const {
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
             Problem
           </dt>
-          <dd class="text-foreground/85">{system.problem}</dd>
+          <dd class="text-foreground/85 text-justify">{system.problem}</dd>
 
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
             Approach
           </dt>
-          <dd class="text-foreground/85">{system.approach}</dd>
+          <dd class="text-foreground/85 text-justify">{system.approach}</dd>
 
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
             Result
           </dt>
-          <dd class="text-foreground/85">{system.result}</dd>
+          <dd class="text-foreground/85 text-justify">{system.result}</dd>
         </dl>
-
-        <ul class="mt-4 flex flex-wrap gap-1.5">
-          {system.stack.map((item) => (
-            <li class="bg-muted/50 text-muted-foreground inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs">
-              {item}
-            </li>
-          ))}
-        </ul>
       </li>
     ))}
   </ol>

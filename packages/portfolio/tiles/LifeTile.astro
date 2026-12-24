@@ -1,12 +1,11 @@
 ---
-import { withBase } from '@terrazzo/ui'
 import { Icon } from '@terrazzo/ui'
 import BentoTile from './BentoTile.astro'
-import type { IconLink } from '../types.ts'
+import type { InterestItem } from '../types.ts'
 
 interface Props {
   title: string
-  interests: IconLink[]
+  interests: InterestItem[]
   caption: string
 }
 
@@ -15,29 +14,35 @@ const { title, interests, caption } = Astro.props
 
 <BentoTile
   tile="life"
-  class="order-7 col-span-1 flex min-h-[240px] flex-col justify-between overflow-hidden p-5 sm:p-6 lg:order-7 lg:col-span-6"
+  class="order-6 col-span-1 flex min-h-[240px] flex-col justify-between overflow-hidden p-5 sm:p-6 lg:order-6 lg:col-span-4"
   delay={220}
   label={title}
 >
   <div class="relative z-10">
-    <h2 class="bento-wake bento-wake-title text-xl font-semibold tracking-tight">
+    <h2 class="bento-wake bento-wake-title text-lg font-semibold tracking-tight">
       {title}
     </h2>
-    <ul class="mt-5 grid grid-cols-2 gap-3">
+    <ul class="mt-4 grid grid-cols-2 gap-2">
       {interests.map((interest, i) => (
-        <li>
-          <a
-            href={withBase(interest.href)}
-            target={interest.external ? '_blank' : undefined}
-            rel={interest.external ? 'noopener noreferrer' : undefined}
-            class="hover:text-primary bento-wake bento-wake-up flex items-start gap-2.5 text-lg font-medium tracking-tight transition-colors sm:text-xl"
+        <li class:list={[interest.span === 2 && 'col-span-2']}>
+          <div
+            class="bento-wake bento-wake-up hover:bg-secondary/60 hover:text-primary flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors duration-200"
             style={`--wake-delay: ${i * 40}ms`}
           >
-            <span class="text-primary/80 mt-1 inline-flex size-7 shrink-0 items-center justify-center">
-              <Icon name={interest.icon} class="size-5" strokeWidth={1.5} />
+            <span class="text-primary/80 inline-flex size-6 shrink-0 items-center justify-center">
+              <Icon name={interest.icon} class="size-5" strokeWidth={1.6} />
             </span>
-            <span>{interest.label}</span>
-          </a>
+            <span class="min-w-0">
+              <span class="block text-sm leading-snug font-medium tracking-tight">
+                {interest.label}
+              </span>
+              {interest.detail && (
+                <span class="text-muted-foreground mt-0.5 block text-xs leading-snug">
+                  {interest.detail}
+                </span>
+              )}
+            </span>
+          </div>
         </li>
       ))}
     </ul>
@@ -47,5 +52,5 @@ const { title, interests, caption } = Astro.props
     class="bg-primary/10 anim-breathe pointer-events-none absolute -right-6 -bottom-10 h-40 w-40 rounded-full opacity-60 blur-2xl transition-[opacity,transform] duration-500 group-hover:scale-110 group-hover:opacity-90"
     aria-hidden="true"
   ></div>
-  <p class="text-muted-foreground relative z-10 mt-6 text-sm">{caption}</p>
+  <p class="text-muted-foreground relative z-10 mt-5 text-sm">{caption}</p>
 </BentoTile>

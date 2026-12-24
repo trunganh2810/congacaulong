@@ -8,21 +8,21 @@ import {
   toBlogPostSummary,
 } from '@terrazzo/blog'
 import {
+  EducationTile,
   ExperimentsTile,
   FeaturedTile,
   IdentityTile,
   LatestWritingTile,
   LifeTile,
-  NowTile,
   StackTile,
 } from '@terrazzo/portfolio'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { SITE } from '../config.ts'
 import {
+  EDUCATION,
   FEATURED,
   IDENTITY,
   LIFE,
-  NOW,
   STACK,
   WORK_COMPANIES,
 } from '../data/home.ts'
@@ -44,22 +44,27 @@ const latestPosts = posts.slice(0, 3).map((post) => ({
   <main class="relative mx-auto w-full max-w-6xl px-3 py-4 sm:px-4 sm:py-6 md:px-6 lg:py-8">
     <div class="bento-grid home-bento">
       <IdentityTile {...IDENTITY} />
-      <NowTile {...NOW} />
+      <div class="career-stack order-2 col-span-1 grid gap-4 lg:col-span-4">
+        <ExperimentsTile
+          title="Work"
+          action="Browse work"
+          items={WORK_COMPANIES}
+          href={withBase('/work/')}
+          class="now-tile"
+        />
+        <EducationTile {...EDUCATION} class="now-tile" />
+      </div>
       <FeaturedTile {...FEATURED} />
-      <ExperimentsTile
-        title="Work"
-        action="Browse work"
-        items={WORK_COMPANIES}
-        href={withBase('/work/')}
-      />
-      <StackTile items={STACK} />
-      <LatestWritingTile
-        title="Latest writing"
-        action="All posts"
-        href={withBase('/blog/')}
-        posts={latestPosts}
-      />
-      <LifeTile {...LIFE} />
+      <div class="bottom-row order-4 col-span-1 grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-4 lg:col-span-12">
+        <StackTile items={STACK} />
+        <LatestWritingTile
+          title="Latest writing"
+          action="All posts"
+          href={withBase('/blog/')}
+          posts={latestPosts}
+        />
+        <LifeTile {...LIFE} />
+      </div>
     </div>
   </main>
 </BaseLayout>
@@ -79,26 +84,33 @@ const latestPosts = posts.slice(0, 3).map((post) => ({
   .home-bento :global(.now-tile) {
     background: hsl(var(--secondary) / 0.55);
   }
+  .career-stack {
+    grid-template-columns: 1fr;
+  }
+  .bottom-row > :global(.bento-tile) {
+    grid-column: auto;
+    order: initial;
+  }
   @media (min-width: 1024px) {
+    .career-stack {
+      order: 2;
+      grid-column: span 4;
+      grid-template-rows: 6.5fr 3.5fr;
+    }
+    .career-stack > :global(.bento-tile) {
+      grid-column: auto;
+      order: initial;
+      min-height: 0;
+    }
     .home-bento :global([data-tile='featured']) {
       order: 3;
       grid-column: span 12;
     }
-    .home-bento :global([data-tile='experiments']) {
+    .bottom-row {
       order: 4;
-      grid-column: span 6;
-    }
-    .home-bento :global([data-tile='stack']) {
-      order: 5;
-      grid-column: span 6;
-    }
-    .home-bento :global([data-tile='writing']) {
-      order: 6;
-      grid-column: span 6;
-    }
-    .home-bento :global([data-tile='life']) {
-      order: 7;
-      grid-column: span 6;
+      grid-column: span 12;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
+      gap: 16px;
     }
   }
   @media (max-width: 639px) {

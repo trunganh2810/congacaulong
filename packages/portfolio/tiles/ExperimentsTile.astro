@@ -5,6 +5,7 @@ import BentoTile from './BentoTile.astro'
 interface Props {
   items: {
     title: string
+    role?: string
     kind?: string
     avatar?: string
     period?: string
@@ -13,6 +14,7 @@ interface Props {
   href: string
   title?: string
   action?: string
+  class?: string
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   href,
   title = 'Experiments',
   action = 'Browse experiments',
+  class: className,
 } = Astro.props
 const hasAvatars = items.some((item) => item.avatar)
 const accents = [
@@ -33,7 +36,12 @@ const accents = [
 <BentoTile
   tile="experiments"
   href={href}
-  class="order-4 col-span-1 flex min-h-[260px] flex-col justify-between p-5 sm:p-6 lg:order-4 lg:col-span-6"
+  class={[
+    'flex flex-col justify-between p-5 sm:p-5',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')}
   delay={140}
   label={title}
 >
@@ -42,7 +50,7 @@ const accents = [
       {title}
     </h2>
     {hasAvatars ? (
-      <ol class="work-timeline mt-5">
+      <ol class="work-timeline mt-4">
         {items.map((item, i) => (
           <li
             class="work-entry bento-wake bento-wake-x"
@@ -55,12 +63,14 @@ const accents = [
                 </time>
               )}
               {item.current && (
-                <span class="bg-primary/12 text-primary border-primary/25 shrink-0 rounded-full border px-2 py-0.5 font-mono text-[0.6rem] leading-none font-medium tracking-wide">
-                  Present
-                </span>
+                <span
+                  class="status-dot status-dot--primary shrink-0"
+                  title="Current"
+                  aria-label="Current"
+                />
               )}
             </div>
-            <span class="mt-1.5 flex min-w-0 items-center gap-2.5">
+            <span class="mt-1 flex min-w-0 items-center gap-2.5">
               {item.avatar && (
                 <span class="border-border/70 inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-1 shadow-2xs">
                   <img
@@ -74,8 +84,15 @@ const accents = [
                   />
                 </span>
               )}
-              <span class="truncate text-sm font-medium tracking-tight sm:text-base">
-                {item.title}
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm leading-snug font-semibold tracking-tight">
+                  {item.title}
+                </span>
+                {item.role && (
+                  <span class="text-muted-foreground block truncate text-xs leading-snug">
+                    {item.role}
+                  </span>
+                )}
               </span>
             </span>
           </li>
@@ -121,7 +138,7 @@ const accents = [
     )}
   </div>
   <span
-    class="bento-arrow text-foreground bento-wake bento-wake-x mt-4"
+    class="bento-arrow text-foreground bento-wake bento-wake-x mt-3"
     style="--wake-delay: 60ms"
   >
     {action}
@@ -134,7 +151,7 @@ const accents = [
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 0 0 22px 22px;
+    padding: 0 0 14px 20px;
   }
   .work-entry::before {
     content: '';
