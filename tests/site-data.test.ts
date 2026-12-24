@@ -49,10 +49,8 @@ test('site config defines required fields and keeps personal contact private', (
 test('home data matches shared icons, brands, and work companies', () => {
   assert.match(EXPERIENCE_SINCE, /^\d{4}-\d{2}-\d{2}$/)
   assert.equal(IDENTITY.name, SITE.title)
-  assert.ok(IDENTITY.socials.length > 0)
-  for (const s of IDENTITY.socials) {
-    assert.ok(s.brand in brands, `Missing brand ${s.brand}`)
-  }
+  assert.ok(Array.isArray(IDENTITY.socials))
+  assert.ok(IDENTITY.socials.every((s) => s.brand in brands))
   for (const item of STACK) {
     assert.ok(item.name in brands, `Missing stack brand ${item.name}`)
     assert.ok(item.useCases.length > 0)

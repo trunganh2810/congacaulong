@@ -1,5 +1,5 @@
-import type { InterestItem } from '@terrazzo/portfolio'
-import { LINKS, SITE } from '../config.ts'
+import type { InterestItem, SocialIconLink } from '@terrazzo/portfolio'
+import { SITE } from '../config.ts'
 
 export const EXPERIENCE_SINCE = '2015-07-01'
 
@@ -9,9 +9,10 @@ export const IDENTITY = {
   name: SITE.title,
   role: 'Senior Software Engineer',
   socials: [
-    { label: 'LinkedIn', href: LINKS.linkedin, brand: 'LinkedIn' },
-    { label: 'GitHub', href: LINKS.github, brand: 'GitHub' },
-  ],
+    // Temporarily hidden (re-import `LINKS` from '../config.ts' when re-enabling):
+    // { label: 'LinkedIn', href: LINKS.linkedin, brand: 'LinkedIn' },
+    // { label: 'GitHub', href: LINKS.github, brand: 'GitHub' },
+  ] as SocialIconLink[],
   statement:
     'I design and build scalable backend services, event-driven microservices, and cloud-native distributed systems on AWS — focused on reliability and cost efficiency.',
   primary: { label: 'See the work', href: '/work/' },

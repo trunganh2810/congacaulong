@@ -51,20 +51,22 @@ const {
           {name}
         </h1>
         <p class="identity-role">{role}</p>
-        <div class="identity-socials">
-          {socials.map((social) => (
-            <a
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={social.label}
-              title={social.label}
-              class="social-link"
-            >
-              <BrandIcon name={social.brand} class="size-4" />
-            </a>
-          ))}
-        </div>
+        {socials.length > 0 && (
+          <div class="identity-socials">
+            {socials.map((social) => (
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                title={social.label}
+                class="social-link"
+              >
+                <BrandIcon name={social.brand} class="size-4" />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </div>
     <p class="identity-description">{statement}</p>
