@@ -39,6 +39,16 @@ const pathname = Astro.url.pathname
           </a>
         )
       })}
+      <button
+        type="button"
+        data-open-contact-modal
+        class:list={[
+          buttonClass({ variant: 'ghost', size: 'nav' }),
+          'text-primary hover:bg-primary/10 hover:text-primary cursor-pointer font-medium',
+        ]}
+      >
+        Contact
+      </button>
     </nav>
   </div>
 </header>

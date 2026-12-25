@@ -31,20 +31,21 @@ export const FEATURED = {
     // Change `status` to 'earned' (or remove it) when you pass each exam
     // to enable the card on the homepage and include it automatically on /cv/.
     {
-      name: 'AWS Certified Solutions Architect – Associate',
-      shortName: 'AWS Solution Architect',
-      level: 'Associate',
-      image: '/certificates/aws-saa.png',
-      status: 'planned',
-      // certificateImage: '/certificates/aws-saa-certificate.png',
-    },
-    {
       name: 'AWS Certified Cloud Practitioner',
       shortName: 'AWS Cloud Practitioner',
       level: 'Foundational',
       image: '/certificates/aws-cloud-practitioner.png',
       status: 'planned',
       // certificateImage: '/certificates/aws-cloud-practitioner-certificate.png',
+    },
+    {
+      name: 'AWS Certified Solutions Architect – Associate',
+      shortName: 'AWS Solutions Architect',
+      level: 'Associate',
+      image: '/certificates/aws-saa.png',
+      status: 'planned',
+      featured: true,
+      // certificateImage: '/certificates/aws-saa-certificate.png',
     },
     {
       name: 'AWS Certified AI Practitioner',

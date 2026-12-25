@@ -63,7 +63,8 @@ export const PAGES = {
   },
   blog: {
     title: 'Blog',
-    description: 'Notes on design systems, the web, and building things.',
+    description:
+      'Notes on backend engineering, AWS cloud architecture, and practical lessons from optimizing production systems.',
   },
 }
 

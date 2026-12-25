@@ -12,6 +12,7 @@ import {
   EducationTile,
   ExperimentsTile,
   FeaturedTile,
+  HighlightsTile,
   IdentityTile,
   LatestWritingTile,
   LifeTile,
@@ -27,6 +28,7 @@ import {
   STACK,
   WORK_COMPANIES,
 } from '../data/home.ts'
+import { HIGHLIGHTS } from '../data/work.ts'
 
 const posts = (await getCollection('blog', isListedPost))
   .map(toBlogPostSummary)
@@ -84,8 +86,12 @@ const latestPosts = groupBilingualPosts(posts, 3).map((group) => {
         />
         <EducationTile {...EDUCATION} class="now-tile" />
       </div>
+      <HighlightsTile
+        highlights={HIGHLIGHTS}
+        href={withBase('/work/#selected-systems-heading')}
+      />
       <FeaturedTile {...FEATURED} />
-      <div class="bottom-row order-4 col-span-1 grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-4 lg:col-span-12">
+      <div class="bottom-row order-5 col-span-1 grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-4 lg:col-span-12">
         <StackTile items={STACK} />
         <LatestWritingTile
           title="Latest writing"
@@ -132,12 +138,16 @@ const latestPosts = groupBilingualPosts(posts, 3).map((group) => {
       order: initial;
       min-height: 0;
     }
-    .home-bento :global([data-tile='featured']) {
+    .home-bento :global([data-tile='highlights']) {
       order: 3;
       grid-column: span 12;
     }
-    .bottom-row {
+    .home-bento :global([data-tile='featured']) {
       order: 4;
+      grid-column: span 12;
+    }
+    .bottom-row {
+      order: 5;
       grid-column: span 12;
       grid-template-columns: minmax(0, 3fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
       gap: 16px;

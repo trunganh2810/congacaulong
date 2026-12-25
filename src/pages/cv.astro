@@ -418,13 +418,7 @@ const contactToggles = [
 
         <p class="cv-summary">
           {summaryTokenIndex >= 0 ? (
-            <>
-              {summaryText.slice(0, summaryTokenIndex)}
-              <live-years data-since={INTRO.experienceSince}>
-                {initialYearsToken}
-              </live-years>
-              {summaryText.slice(summaryTokenIndex + initialYearsToken.length)}
-            </>
+            <>{summaryText.slice(0, summaryTokenIndex)}<live-years data-since={INTRO.experienceSince}>{initialYearsToken}</live-years>{summaryText.slice(summaryTokenIndex + initialYearsToken.length)}</>
           ) : (
             summaryText
           )}
@@ -465,10 +459,7 @@ const contactToggles = [
         <section class="cv-section cv-block">
           <h2 class="cv-heading">Education</h2>
           <div class="cv-entry-top">
-            <span class="cv-entry-org">
-              {EDUCATION.school}
-              <span class="cv-entry-org-sub">, {location}</span>
-            </span>
+            <span class="cv-entry-org">{EDUCATION.school}<span class="cv-entry-org-sub">, {location}</span></span>
             <span class="cv-entry-date">{EDUCATION.period}</span>
           </div>
           <p class="cv-entry-role">{EDUCATION.degree}</p>
@@ -523,18 +514,10 @@ const contactToggles = [
             {PROJECTS.map((project) => (
               <div class="cv-block">
                 <div class="cv-entry-top">
-                  <span class="cv-entry-org">
-                    {project.title}
-                    {project.context ? `, ${project.context}` : ''}
-                  </span>
+                  <span class="cv-entry-org">{project.context ? `${project.title}, ${project.context}` : project.title}</span>
                   <span class="cv-entry-date">{project.duration}</span>
                 </div>
-                <p class="cv-entry-role">
-                  {project.role}
-                  {project.teamSize && (
-                    <span class="cv-entry-sub"> · {project.teamSize}</span>
-                  )}
-                </p>
+                <p class="cv-entry-role">{project.role}{project.teamSize && <span class="cv-entry-sub"> · {project.teamSize}</span>}</p>
                 <p class="cv-project-desc">
                   <strong>Description:</strong> {project.summary}
                 </p>

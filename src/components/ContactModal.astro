@@ -1,0 +1,474 @@
+---
+import { CONTACT_TOPICS } from '@terrazzo/portfolio'
+import { SITE } from '../config.ts'
+
+const web3formsKey = (import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '').trim()
+---
+
+<contact-modal
+  data-web3forms-key={web3formsKey}
+  data-site-name={SITE.title}
+>
+  <dialog
+    class="contact-modal border-border bg-card text-foreground w-[calc(100%-2rem)] max-w-lg rounded-2xl border p-0 shadow-2xl"
+    data-contact-dialog
+    aria-labelledby="contact-modal-title"
+  >
+    <div class="p-6 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="border-primary/25 bg-primary/8 text-primary inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[0.625rem] font-medium tracking-[0.1em] uppercase">
+            Private inbox
+          </span>
+          <h2
+            id="contact-modal-title"
+            class="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            Get in touch
+          </h2>
+          <p class="text-muted-foreground mt-1 text-xs leading-relaxed sm:text-[0.8125rem]">
+            Your message goes straight to my private inbox — typically replies
+            within 1–2 business days.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          data-close-contact-modal
+          aria-label="Close contact form"
+          class="border-border/80 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground focus-visible:ring-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-sm leading-none transition-colors outline-none focus-visible:ring-2"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Form view -->
+      <form class="mt-5 space-y-4" data-contact-form novalidate>
+        <div>
+          <span class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase">
+            Purpose
+          </span>
+          <div class="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Purpose">
+            {CONTACT_TOPICS.map((topic, i) => (
+              <label class="contact-pill">
+                <input
+                  type="radio"
+                  name="topic"
+                  value={topic}
+                  checked={i === 0}
+                  class="sr-only"
+                />
+                <span class="contact-pill-dot" aria-hidden="true" />
+                <span>{topic}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label
+              for="contact-name"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              Your name
+            </label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Jane Doe"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+
+          <div>
+            <label
+              for="contact-email"
+              class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+            >
+              Work email
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="jane@company.com"
+              class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none focus:ring-2"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="contact-message"
+            class="text-muted-foreground block font-mono text-[0.65rem] font-semibold tracking-[0.12em] uppercase"
+          >
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="4"
+            required
+            placeholder="Share the role, company, JD link, or a quick note..."
+            class="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:ring-primary/20 mt-1.5 w-full resize-y rounded-lg border px-3 py-2 text-sm leading-relaxed transition-colors outline-none focus:ring-2"
+          ></textarea>
+        </div>
+
+        <!-- Honeypot anti-spam trap (hidden from humans and assistive tech) -->
+        <input
+          type="text"
+          name="botcheck"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="sr-only"
+        />
+
+        <div
+          data-contact-error
+          role="alert"
+          hidden
+          class="border-primary/35 bg-primary/8 text-foreground rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed"
+        ></div>
+
+        <div class="border-border/70 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <p class="text-muted-foreground font-mono text-[0.625rem] leading-relaxed">
+            No email exposed publicly · Anti-spam protected
+          </p>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-close-contact-modal
+              class="border-border/80 bg-card text-foreground hover:bg-secondary/60 cursor-pointer rounded-lg border px-3.5 py-2 font-mono text-xs font-medium transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              data-contact-submit
+              class="bg-foreground text-background hover:bg-primary hover:text-primary-foreground focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span data-contact-submit-label>Send message</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Success view -->
+      <div class="mt-6 text-center" data-contact-success hidden>
+        <div class="bg-primary/10 text-primary border-primary/25 mx-auto flex size-12 items-center justify-center rounded-full border">
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight">Message sent</h3>
+        <p class="text-muted-foreground mx-auto mt-1.5 max-w-xs text-sm leading-relaxed">
+          Thanks for reaching out. Your note has been delivered privately — I
+          will get back to you soon.
+        </p>
+        <div class="mt-6 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            data-contact-reset
+            class="border-border/80 bg-card text-foreground hover:bg-secondary/60 cursor-pointer rounded-lg border px-3.5 py-2 font-mono text-xs font-medium transition-colors"
+          >
+            Send another
+          </button>
+          <button
+            type="button"
+            data-close-contact-modal
+            class="bg-foreground text-background hover:bg-primary hover:text-primary-foreground cursor-pointer rounded-lg px-4 py-2 font-mono text-xs font-medium transition-colors"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</contact-modal>
+
+<style>
+  .contact-modal {
+    margin: auto;
+  }
+  .contact-modal::backdrop {
+    background: rgba(28, 24, 20, 0.45);
+    backdrop-filter: blur(4px);
+  }
+  .contact-modal[open] {
+    animation: contact-modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes contact-modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary) / 0.45);
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+  .contact-pill:hover {
+    border-color: hsl(var(--primary) / 0.45);
+    color: hsl(var(--foreground));
+  }
+  .contact-pill:has(input:focus-visible) {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+  .contact-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: hsl(var(--border));
+    transition: background-color 180ms ease;
+  }
+  .contact-pill:has(input:checked) {
+    border-color: hsl(var(--primary) / 0.5);
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--foreground));
+  }
+  .contact-pill:has(input:checked) .contact-pill-dot {
+    background: hsl(var(--primary));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-modal[open] {
+      animation: none;
+    }
+    .contact-pill,
+    .contact-pill-dot {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    WEB3FORMS_ENDPOINT,
+    buildWeb3FormsPayload,
+    isLikelySpam,
+    validateContactInput,
+  } from '../../packages/portfolio/contact.ts'
+
+  class ContactModal extends HTMLElement {
+    private openedAt = 0
+    private lastTrigger: HTMLElement | null = null
+    private submitting = false
+    private dialog: HTMLDialogElement | null = null
+    private form: HTMLFormElement | null = null
+    private successView: HTMLElement | null = null
+    private errorEl: HTMLElement | null = null
+    private submitBtn: HTMLButtonElement | null = null
+    private submitLabel: HTMLElement | null = null
+
+    private handleDocumentClick = (event: MouseEvent) => {
+      const trigger = (event.target as Element | null)?.closest<HTMLElement>(
+        '[data-open-contact-modal]',
+      )
+      if (!trigger) return
+      event.preventDefault()
+      this.open(trigger)
+    }
+
+    connectedCallback() {
+      this.dialog = this.querySelector<HTMLDialogElement>('[data-contact-dialog]')
+      this.form = this.querySelector<HTMLFormElement>('[data-contact-form]')
+      this.successView = this.querySelector<HTMLElement>('[data-contact-success]')
+      this.errorEl = this.querySelector<HTMLElement>('[data-contact-error]')
+      this.submitBtn = this.querySelector<HTMLButtonElement>('[data-contact-submit]')
+      this.submitLabel = this.querySelector<HTMLElement>('[data-contact-submit-label]')
+
+      document.addEventListener('click', this.handleDocumentClick)
+
+      if (this.dataset.bound === '1') return
+      this.dataset.bound = '1'
+
+      for (const btn of this.querySelectorAll('[data-close-contact-modal]')) {
+        btn.addEventListener('click', () => this.dialog?.close())
+      }
+
+      this.querySelector('[data-contact-reset]')?.addEventListener('click', () => {
+        this.showForm()
+        this.openedAt = Date.now()
+        this.form?.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+      })
+
+      this.dialog?.addEventListener('click', (event) => {
+        if (event.target === this.dialog) {
+          this.dialog?.close()
+        }
+      })
+
+      this.dialog?.addEventListener('close', () => {
+        this.lastTrigger?.focus({ preventScroll: true })
+        this.lastTrigger = null
+      })
+
+      this.form?.addEventListener('submit', (event) => {
+        void this.handleSubmit(event)
+      })
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('click', this.handleDocumentClick)
+    }
+
+    private open(trigger: HTMLElement) {
+      if (!this.dialog) return
+      this.lastTrigger = trigger
+      this.clearError()
+      if (this.successView && !this.successView.hidden) {
+        this.showForm()
+      }
+      this.openedAt = Date.now()
+      if (!this.dialog.open) {
+        this.dialog.showModal()
+      }
+      this.form?.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+    }
+
+    private showForm() {
+      if (this.form) this.form.hidden = false
+      if (this.successView) this.successView.hidden = true
+      this.clearError()
+    }
+
+    private showSuccess() {
+      this.form?.reset()
+      if (this.form) this.form.hidden = true
+      if (this.successView) this.successView.hidden = false
+      this.clearError()
+    }
+
+    private setError(message: string) {
+      if (!this.errorEl) return
+      this.errorEl.textContent = message
+      this.errorEl.hidden = false
+    }
+
+    private clearError() {
+      if (!this.errorEl) return
+      this.errorEl.textContent = ''
+      this.errorEl.hidden = true
+    }
+
+    private setSubmitting(busy: boolean) {
+      this.submitting = busy
+      if (this.submitBtn) this.submitBtn.disabled = busy
+      if (this.submitLabel) {
+        this.submitLabel.textContent = busy ? 'Sending…' : 'Send message'
+      }
+    }
+
+    private async handleSubmit(event: SubmitEvent) {
+      event.preventDefault()
+      if (this.submitting || !this.form) return
+
+      this.clearError()
+      const fd = new FormData(this.form)
+      const botcheck = String(fd.get('botcheck') ?? '')
+
+      const validation = validateContactInput({
+        name: String(fd.get('name') ?? ''),
+        email: String(fd.get('email') ?? ''),
+        topic: String(fd.get('topic') ?? ''),
+        message: String(fd.get('message') ?? ''),
+      })
+
+      if (!validation.ok) {
+        this.setError(validation.error)
+        const target = this.form.querySelector<HTMLElement>(
+          `[name="${validation.field}"]`,
+        )
+        target?.focus()
+        return
+      }
+
+      // Silently drop automated submissions without exposing spam rules.
+      if (isLikelySpam(botcheck, this.openedAt, Date.now())) {
+        this.showSuccess()
+        return
+      }
+
+      const accessKey = (this.dataset.web3formsKey ?? '').trim()
+      if (!accessKey) {
+        this.setError(
+          'Contact form is not connected yet — add PUBLIC_WEB3FORMS_KEY to your .env file to enable Web3Forms delivery.',
+        )
+        return
+      }
+
+      const siteName = (this.dataset.siteName ?? 'Portfolio').trim()
+      this.setSubmitting(true)
+      try {
+        const res = await fetch(WEB3FORMS_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(
+            buildWeb3FormsPayload(accessKey, validation.data, siteName),
+          ),
+        })
+        const payload = await res.json().catch(() => null)
+        if (res.ok && payload?.success) {
+          this.showSuccess()
+        } else {
+          this.setError(
+            payload?.message ||
+              'Could not send your message right now. Please try again in a moment.',
+          )
+        }
+      } catch {
+        this.setError(
+          'Network error while sending your message. Please check your connection and try again.',
+        )
+      } finally {
+        this.setSubmitting(false)
+      }
+    }
+  }
+
+  if (!customElements.get('contact-modal')) {
+    customElements.define('contact-modal', ContactModal)
+  }
+</script>

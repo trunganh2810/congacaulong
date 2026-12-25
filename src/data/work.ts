@@ -65,7 +65,6 @@ export const ROLES: Role[] = [
     type: 'Full-time',
     summary:
       'My first job after graduation — building mobile and Windows applications for domestic clients.',
-    collapsed: true,
   },
 ]
 
@@ -198,6 +197,9 @@ export const HIGHLIGHTS: Highlight[] = [
   {
     title: 'Orbit cost reduction: Kafka to Amazon SNS & SQS',
     context: 'Ascend Technology Vietnam',
+    impact: 'Save $100–$300/mo',
+    summary:
+      'Migrated event-driven workflows from Kafka to Amazon SNS & SQS, cutting monthly AWS spend and operational overhead.',
     problem:
       'Upgrading Kafka from ZooKeeper mode to KRaft mode required much larger instance types, making cluster costs disproportionately high relative to Orbit’s actual workload.',
     approach:
@@ -208,8 +210,11 @@ export const HIGHLIGHTS: Highlight[] = [
   {
     title: 'Eagle Amazon RDS storage optimization',
     context: 'Ascend Technology Vietnam',
+    impact: '143M+ rows → 1-yr window',
+    summary:
+      'Introduced PostgreSQL table partitioning and monthly housekeeping to shrink Amazon RDS storage consumption.',
     problem:
-      'Data accumulated since 2020 in the "event" table of the "spi" database grew beyond 14 million records, consuming significant PostgreSQL storage on Amazon RDS.',
+      'Data accumulated since 2020 in the "event" table of the "spi" database grew beyond 143 million records, consuming significant PostgreSQL storage on Amazon RDS.',
     approach:
       'Established a monthly housekeeping mechanism, implemented table partitioning, and partnered with the DBA team to migrate required data into a newly partitioned table.',
     result:

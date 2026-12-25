@@ -37,6 +37,8 @@ export type CertificateItem = {
   href?: string
   /** Defaults to 'earned' when omitted. */
   status?: CertificateStatus
+  /** Pin this certificate as the initial centered item in the slider. */
+  featured?: boolean
 }
 
 export type Featured = {
@@ -119,6 +121,10 @@ export type Highlight = {
   problem: string
   approach: string
   result: string
+  /** Short quantified impact pill shown on the Home Page summary card. */
+  impact?: string
+  /** Concise 1-sentence summary shown on the Home Page; falls back to `result`. */
+  summary?: string
   stack?: string[]
 }
 
@@ -143,6 +149,10 @@ export type Place = {
   label: string
   note: string
   coords: string
+  /** Optional explicit coordinates used by the zero-WebGL 2D raster tile map. */
+  lat?: number
+  lon?: number
+  zoom?: number
   /** OpenStreetMap export/embed URL. */
   embed: string
   link: string

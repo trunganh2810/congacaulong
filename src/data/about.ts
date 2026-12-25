@@ -42,6 +42,9 @@ export const PLACES: Place[] = [
     label: 'Current',
     note: 'Based in Hanoi, Vietnam.',
     coords: '21.0285° N, 105.8542° E',
+    lat: 21.0285,
+    lon: 105.8542,
+    zoom: 13,
     embed:
       'https://www.openstreetmap.org/export/embed.html?bbox=105.7942%2C20.9985%2C105.9142%2C21.0585&layer=mapnik&marker=21.0285%2C105.8542',
     link: 'https://www.openstreetmap.org/?mlat=21.0285&mlon=105.8542#map=13/21.0285/105.8542',

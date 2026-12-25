@@ -1,5 +1,6 @@
 ---
-/** Full-width OpenStreetMap embed with a switcher between places. */
+/** Full-width zero-WebGL 2D OpenStreetMap raster tile map with SVG fallback and place switcher. */
+import { buildOsmTileGrid, parsePlaceCoordinates } from './lib.ts'
 import type { Place } from './types.ts'
 
 interface Props {
@@ -8,45 +9,152 @@ interface Props {
 
 const { places } = Astro.props
 const [first] = places
+
+const preparedPlaces = places.map((place) => {
+  const { lat, lon, zoom } = parsePlaceCoordinates(place)
+  const grid = buildOsmTileGrid(lat, lon, zoom, 11, 3)
+  return { place, grid }
+})
 ---
 
 {first && (
-  <location-map
+  <raster-location-map
     id="place"
     class="mt-6 block w-full scroll-mt-24"
     aria-labelledby="place-heading"
     role="region"
   >
-    <div class="bg-muted relative h-[min(52vh,420px)] w-full overflow-hidden">
-      <iframe
-        title={`Map: ${first.note}`}
-        src={first.embed}
-        class="pointer-events-none absolute inset-0 h-full w-full scale-[1.02] opacity-90 contrast-[1.15] grayscale"
-        loading="lazy"
-        tabindex="-1"
+    <div class="map-frame bg-muted relative h-[min(52vh,420px)] w-full overflow-hidden">
+      <!-- Pure SVG cartographic fallback shown whenever tiles are loading or unavailable offline -->
+      <svg
+        class="map-fallback pointer-events-none absolute inset-0 h-full w-full"
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>
+      >
+        <defs>
+          <pattern
+            id="map-grid-minor"
+            width="40"
+            height="40"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 40 0 L 0 0 0 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-opacity="0.06"
+              stroke-width="1"
+            />
+          </pattern>
+          <pattern
+            id="map-grid-major"
+            width="200"
+            height="200"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="200" height="200" fill="url(#map-grid-minor)" />
+            <path
+              d="M 200 0 L 0 0 0 200"
+              fill="none"
+              stroke="currentColor"
+              stroke-opacity="0.11"
+              stroke-width="1"
+            />
+          </pattern>
+        </defs>
+        <rect width="1200" height="420" fill="url(#map-grid-major)" />
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-opacity="0.12"
+          stroke-width="1"
+        >
+          <circle cx="600" cy="210" r="70" stroke-dasharray="4 4" />
+          <circle cx="600" cy="210" r="140" stroke-dasharray="6 6" />
+          <circle cx="600" cy="210" r="220" stroke-opacity="0.07" />
+        </g>
+        <g stroke="currentColor" stroke-opacity="0.08" stroke-width="1">
+          <line x1="0" y1="210" x2="1200" y2="210" />
+          <line x1="600" y1="0" x2="600" y2="420" />
+        </g>
+      </svg>
 
-      <div class="absolute top-5 left-5 z-10 flex flex-col gap-2 sm:flex-row sm:gap-3">
+      <!-- 2D PNG tile layers (zero WebGL, zero iframe) -->
+      {preparedPlaces.map(({ place, grid }, i) => (
+        <div
+          class="map-layer pointer-events-none absolute inset-0"
+          data-map-layer={place.id}
+          hidden={i !== 0}
+          aria-hidden="true"
+        >
+          <div
+            class="map-tile-grid"
+            style={`width: ${grid.width}px; height: ${grid.height}px; transform: translate(${grid.offsetX}px, ${grid.offsetY}px);`}
+          >
+            {grid.tiles.map((tile) => (
+              <img
+                src={tile.url}
+                alt=""
+                width="256"
+                height="256"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                referrerpolicy="strict-origin-when-cross-origin"
+                class="map-tile-img"
+                style={`left: ${tile.col * 256}px; top: ${tile.row * 256}px;`}
+                onerror="this.style.opacity='0'"
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <!-- Subtle edge vignette to blend smoothly into the page -->
+      <div
+        class="map-vignette pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      />
+
+      <!-- Center terracotta pin -->
+      <div
+        class="map-pin pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+        aria-hidden="true"
+      >
+        <span class="map-pin-pulse" />
+        <span class="map-pin-core" />
+      </div>
+
+      <!-- Place switcher -->
+      <div class="absolute top-5 left-5 z-20 flex flex-col gap-2 sm:flex-row sm:gap-3">
         {places.map((place, i) => (
           <button
             type="button"
             aria-pressed={i === 0}
-            data-embed={place.embed}
+            data-place-id={place.id}
             data-note={place.note}
             data-coords={place.coords}
             data-link={place.link}
-            class="group bg-background/75 text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-foreground/40 aria-pressed:bg-background aria-pressed:text-foreground inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[0.65rem] tracking-[0.12em] uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none aria-pressed:shadow-sm"
+            class="group bg-background/85 text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-foreground/40 aria-pressed:bg-background aria-pressed:text-foreground inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 font-mono text-[0.65rem] tracking-[0.12em] uppercase backdrop-blur-xs transition-colors focus-visible:ring-2 focus-visible:outline-none aria-pressed:shadow-sm"
           >
             <span
-              class="bg-foreground hidden h-1.5 w-1.5 rounded-full group-aria-pressed:block"
+              class="bg-primary hidden h-1.5 w-1.5 rounded-full group-aria-pressed:block"
               aria-hidden="true"
             />
             {place.code} · {place.label}
           </button>
         ))}
       </div>
+
+      <!-- Required OpenStreetMap tile attribution -->
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-background/80 text-muted-foreground hover:text-foreground absolute right-3 bottom-2.5 z-20 rounded px-2 py-0.5 font-mono text-[0.625rem] tracking-wide backdrop-blur-xs transition-colors"
+      >
+        © OpenStreetMap
+      </a>
     </div>
 
     <div class="mx-auto flex w-full max-w-4xl flex-col gap-2 px-5 py-6 sm:flex-row sm:items-baseline sm:justify-between">
@@ -75,37 +183,126 @@ const [first] = places
         OpenStreetMap
       </a>
     </div>
-  </location-map>
+  </raster-location-map>
 )}
 
+<style>
+  .map-frame {
+    color: hsl(var(--foreground));
+    background: hsl(var(--secondary) / 0.65);
+  }
+  .map-layer[hidden] {
+    display: none;
+  }
+  .map-tile-grid {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    filter: grayscale(1) contrast(1.1) brightness(1.02);
+    opacity: 0.9;
+  }
+  .map-tile-img {
+    position: absolute;
+    width: 256px;
+    height: 256px;
+    max-width: none;
+    user-select: none;
+    transition: opacity 0.25s ease;
+  }
+  .map-vignette {
+    background:
+      linear-gradient(
+        to bottom,
+        hsl(var(--background) / 0.14),
+        transparent 18%,
+        transparent 82%,
+        hsl(var(--background) / 0.2)
+      ),
+      radial-gradient(
+        ellipse 85% 85% at 50% 50%,
+        transparent 58%,
+        hsl(var(--background) / 0.28) 100%
+      );
+  }
+  .map-pin {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-pin-pulse {
+    position: absolute;
+    inset: -8px;
+    border-radius: 9999px;
+    background: hsl(var(--primary) / 0.24);
+    border: 1px solid hsl(var(--primary) / 0.45);
+    animation: map-pin-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .map-pin-core {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    border: 2.5px solid hsl(var(--background));
+    box-shadow: 0 2px 10px hsl(var(--foreground) / 0.28);
+  }
+  @keyframes map-pin-ping {
+    0% {
+      transform: scale(0.7);
+      opacity: 0.9;
+    }
+    80%,
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-pin-pulse {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+</style>
+
 <script>
-  class LocationMap extends HTMLElement {
+  class RasterLocationMap extends HTMLElement {
     connectedCallback() {
-      const frame = this.querySelector('iframe')!
-      const note = this.querySelector('h2[data-note]')!
-      const coords = this.querySelector('p[data-coords]')!
-      const link = this.querySelector<HTMLAnchorElement>('a[data-link]')!
+      if (this.dataset.bound === '1') return
+      this.dataset.bound = '1'
+
+      const note = this.querySelector<HTMLElement>('h2[data-note]')
+      const coords = this.querySelector<HTMLElement>('p[data-coords]')
+      const link = this.querySelector<HTMLAnchorElement>('a[data-link]')
+      const layers = [
+        ...this.querySelectorAll<HTMLElement>('[data-map-layer]'),
+      ]
 
       this.addEventListener('click', (event) => {
         const button = (event.target as Element).closest<HTMLButtonElement>(
-          'button[data-embed]',
+          'button[data-place-id]',
         )
         if (!button || button.getAttribute('aria-pressed') === 'true') return
-        for (const b of this.querySelectorAll('button[data-embed]'))
+
+        const placeId = button.dataset.placeId ?? ''
+        for (const b of this.querySelectorAll('button[data-place-id]')) {
           b.setAttribute('aria-pressed', String(b === button))
-        const {
-          embed = '',
-          note: text = '',
-          coords: at = '',
-          link: href = '',
-        } = button.dataset
-        frame.src = embed
-        frame.title = `Map: ${text}`
-        note.textContent = text
-        coords.textContent = at
-        link.href = href
+        }
+        for (const layer of layers) {
+          layer.hidden = layer.dataset.mapLayer !== placeId
+        }
+
+        if (note) note.textContent = button.dataset.note ?? ''
+        if (coords) coords.textContent = button.dataset.coords ?? ''
+        if (link) link.href = button.dataset.link ?? '#'
       })
     }
   }
-  customElements.define('location-map', LocationMap)
+
+  if (!customElements.get('raster-location-map')) {
+    customElements.define('raster-location-map', RasterLocationMap)
+  }
 </script>

@@ -1,6 +1,7 @@
 ---
 import { withBase } from '@terrazzo/ui'
 import { formatCertificateSummary } from '../cv.ts'
+import { getCertificateSlot, getInitialCertificateIndex } from '../lib.ts'
 import BentoTile from './BentoTile.astro'
 import type { Featured } from '../types.ts'
 
@@ -17,6 +18,8 @@ const {
 } = Astro.props
 
 const certSummary = formatCertificateSummary(certificates)
+const initialIndex = getInitialCertificateIndex(certificates)
+const canSlide = certificates.length > 1
 ---
 
 <BentoTile
@@ -24,7 +27,7 @@ const certSummary = formatCertificateSummary(certificates)
   as="section"
   href={href}
   external={external}
-  class="featured-tile order-3 col-span-1 sm:col-span-2 lg:col-span-12"
+  class="featured-tile order-4 col-span-1 sm:col-span-2 lg:col-span-12"
   delay={100}
   label={name}
 >
@@ -33,139 +36,234 @@ const certSummary = formatCertificateSummary(certificates)
     {description && <p class="featured-description">{description}</p>}
 
     {certificates.length > 0 && (
-      <div class="certificate-grid">
-        {certificates.map((cert, i) => {
-          if (cert.status === 'planned') {
-            return (
-              <div
-                class="certificate-flip certificate-flip--planned bento-wake bento-wake-up"
-                style={`--wake-delay: ${i * 60}ms`}
-                tabindex="0"
-                role="group"
-                aria-label={`${cert.name} — Planned, hover or focus for details`}
+      <certificate-slider
+        class="certificate-slider"
+        data-initial-index={initialIndex}
+        data-total={certificates.length}
+      >
+        <div class="certificate-slider-row">
+          {canSlide && (
+            <button
+              type="button"
+              class="certificate-nav certificate-nav--prev"
+              data-cert-prev
+              aria-label="Previous certificate"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-                <div class="certificate-flip-inner">
-                  <div class="certificate-face certificate-face--front certificate-face--planned-flip">
-                    <span class="certificate-status">Planned</span>
-                    <span class="certificate-flip-hint" aria-hidden="true">
-                      ↻
-                    </span>
-                    <img
-                      src={withBase(cert.image)}
-                      alt={cert.name}
-                      title={cert.name}
-                      width="128"
-                      height="128"
-                      loading="lazy"
-                      decoding="async"
-                      class="certificate-badge"
-                    />
-                    <span class="certificate-name">
-                      {cert.shortName ?? cert.name}
-                    </span>
-                    {cert.level && (
-                      <span class="certificate-level">{cert.level}</span>
-                    )}
-                  </div>
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          )}
 
-                  <div class="certificate-face certificate-face--back">
-                    <div class="certificate-placeholder">
-                      <span class="certificate-placeholder-eyebrow">
-                        Target Certification
-                      </span>
-                      <span class="certificate-placeholder-title">
-                        {cert.name}
-                      </span>
-                      {cert.level && (
-                        <span class="certificate-level">{cert.level}</span>
-                      )}
-                      <span class="certificate-placeholder-note">
-                        Planned · Not yet taken
-                      </span>
+          <div
+            class="certificate-viewport"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={name}
+          >
+            <div class="certificate-stage">
+              {certificates.map((cert, i) => {
+                const slot = getCertificateSlot(
+                  i,
+                  initialIndex,
+                  certificates.length,
+                )
+                const isHidden = slot === 'hidden'
+                const tabIndex = isHidden ? -1 : 0
+
+                const inner =
+                  cert.status === 'planned' ? (
+                    <div class="certificate-flip-inner">
+                      <div class="certificate-face certificate-face--front certificate-face--planned-flip">
+                        <span class="certificate-status">Planned</span>
+                        <span class="certificate-flip-hint" aria-hidden="true">
+                          ↻
+                        </span>
+                        <img
+                          src={withBase(cert.image)}
+                          alt={cert.name}
+                          title={cert.name}
+                          width="128"
+                          height="128"
+                          loading="eager"
+                          decoding="async"
+                          class="certificate-badge"
+                        />
+                        <span class="certificate-name">
+                          {cert.shortName ?? cert.name}
+                        </span>
+                        {cert.level && (
+                          <span class="certificate-level">{cert.level}</span>
+                        )}
+                      </div>
+
+                      <div class="certificate-face certificate-face--back">
+                        <div class="certificate-placeholder">
+                          <span class="certificate-placeholder-eyebrow">
+                            Target Certification
+                          </span>
+                          <span class="certificate-placeholder-title">
+                            {cert.name}
+                          </span>
+                          {cert.level && (
+                            <span class="certificate-level">{cert.level}</span>
+                          )}
+                          <span class="certificate-placeholder-note">
+                            Planned · Not yet taken
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            )
-          }
+                  ) : (
+                    <div class="certificate-flip-inner">
+                      <div class="certificate-face certificate-face--front">
+                        <span class="certificate-flip-hint" aria-hidden="true">
+                          ↻
+                        </span>
+                        <img
+                          src={withBase(cert.image)}
+                          alt={cert.name}
+                          title={cert.name}
+                          width="128"
+                          height="128"
+                          loading="eager"
+                          decoding="async"
+                          class="certificate-badge"
+                        />
+                        <span class="certificate-name">
+                          {cert.shortName ?? cert.name}
+                        </span>
+                        {cert.level && (
+                          <span class="certificate-level">{cert.level}</span>
+                        )}
+                      </div>
 
-          const inner = (
-            <div class="certificate-flip-inner">
-              <div class="certificate-face certificate-face--front">
-                <span class="certificate-flip-hint" aria-hidden="true">
-                  ↻
-                </span>
-                <img
-                  src={withBase(cert.image)}
-                  alt={cert.name}
-                  title={cert.name}
-                  width="128"
-                  height="128"
-                  loading="lazy"
-                  decoding="async"
-                  class="certificate-badge"
-                />
-                <span class="certificate-name">
-                  {cert.shortName ?? cert.name}
-                </span>
-                {cert.level && (
-                  <span class="certificate-level">{cert.level}</span>
-                )}
-              </div>
+                      <div class="certificate-face certificate-face--back">
+                        {cert.certificateImage ? (
+                          <img
+                            src={withBase(cert.certificateImage)}
+                            alt={`${cert.name} certificate`}
+                            loading="lazy"
+                            decoding="async"
+                            class="certificate-doc-img"
+                          />
+                        ) : (
+                          <div class="certificate-placeholder">
+                            <span class="certificate-placeholder-eyebrow">
+                              AWS Certification
+                            </span>
+                            <span class="certificate-placeholder-title">
+                              {cert.name}
+                            </span>
+                            {cert.level && (
+                              <span class="certificate-level">{cert.level}</span>
+                            )}
+                            <span class="certificate-placeholder-note">
+                              Certificate image coming soon
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
 
-              <div class="certificate-face certificate-face--back">
-                {cert.certificateImage ? (
-                  <img
-                    src={withBase(cert.certificateImage)}
-                    alt={`${cert.name} certificate`}
-                    loading="lazy"
-                    decoding="async"
-                    class="certificate-doc-img"
-                  />
-                ) : (
-                  <div class="certificate-placeholder">
-                    <span class="certificate-placeholder-eyebrow">
-                      AWS Certification
-                    </span>
-                    <span class="certificate-placeholder-title">
-                      {cert.name}
-                    </span>
-                    {cert.level && (
-                      <span class="certificate-level">{cert.level}</span>
+                const cardClasses =
+                  cert.status === 'planned'
+                    ? 'certificate-flip certificate-flip--planned'
+                    : 'certificate-flip'
+
+                return (
+                  <div
+                    class="certificate-slide"
+                    data-cert-slide={i}
+                    data-slot={slot}
+                    aria-hidden={isHidden ? 'true' : 'false'}
+                  >
+                    {cert.status !== 'planned' && cert.href ? (
+                      <a
+                        href={withBase(cert.href)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={cardClasses}
+                        tabindex={tabIndex}
+                        aria-label={cert.name}
+                        data-cert-focusable
+                      >
+                        {inner}
+                      </a>
+                    ) : (
+                      <div
+                        class={cardClasses}
+                        tabindex={tabIndex}
+                        role="group"
+                        aria-label={
+                          cert.status === 'planned'
+                            ? `${cert.name} — Planned, hover or focus for details`
+                            : `${cert.name} — hover or focus to view certificate`
+                        }
+                        data-cert-focusable
+                      >
+                        {inner}
+                      </div>
                     )}
-                    <span class="certificate-placeholder-note">
-                      Certificate image coming soon
-                    </span>
                   </div>
-                )}
-              </div>
+                )
+              })}
             </div>
-          )
+          </div>
 
-          return cert.href ? (
-            <a
-              href={withBase(cert.href)}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="certificate-flip bento-wake bento-wake-up"
-              style={`--wake-delay: ${i * 60}ms`}
-              aria-label={cert.name}
+          {canSlide && (
+            <button
+              type="button"
+              class="certificate-nav certificate-nav--next"
+              data-cert-next
+              aria-label="Next certificate"
             >
-              {inner}
-            </a>
-          ) : (
-            <div
-              class="certificate-flip bento-wake bento-wake-up"
-              style={`--wake-delay: ${i * 60}ms`}
-              tabindex="0"
-              role="group"
-              aria-label={`${cert.name} — hover or focus to view certificate`}
-            >
-              {inner}
-            </div>
-          )
-        })}
-      </div>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {canSlide && (
+          <div
+            class="certificate-dots"
+            role="group"
+            aria-label="Choose certificate"
+          >
+            {certificates.map((cert, i) => {
+              const isActive = i === initialIndex
+              return (
+                <button
+                  type="button"
+                  class="certificate-dot"
+                  data-cert-dot={i}
+                  aria-label={`Show ${cert.shortName ?? cert.name}`}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  aria-current={isActive ? 'true' : 'false'}
+                />
+              )
+            })}
+          </div>
+        )}
+      </certificate-slider>
     )}
 
     {tags.length > 0 && (
@@ -192,6 +290,188 @@ const certSummary = formatCertificateSummary(certificates)
     )}
   </div>
 </BentoTile>
+
+<script>
+  import { getCertificateSlot } from '../lib.ts'
+
+  class CertificateSlider extends HTMLElement {
+    private activeIndex = 0
+    private total = 0
+    private slides: HTMLElement[] = []
+    private dots: HTMLButtonElement[] = []
+    private touchStartX = 0
+    private touchStartY = 0
+    private trackingTouch = false
+
+    connectedCallback() {
+      if (this.dataset.bound === '1') return
+      this.slides = [...this.querySelectorAll<HTMLElement>('[data-cert-slide]')]
+      this.dots = [
+        ...this.querySelectorAll<HTMLButtonElement>('[data-cert-dot]'),
+      ]
+      this.total = this.slides.length
+      if (this.total === 0) return
+
+      this.dataset.bound = '1'
+      const rawInitial = Number(this.dataset.initialIndex)
+      this.activeIndex = Number.isFinite(rawInitial)
+        ? ((rawInitial % this.total) + this.total) % this.total
+        : 0
+
+      if (this.total <= 1) return
+
+      const prevBtn = this.querySelector<HTMLButtonElement>('[data-cert-prev]')
+      const nextBtn = this.querySelector<HTMLButtonElement>('[data-cert-next]')
+
+      prevBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex - 1, -1),
+      )
+      nextBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex + 1, 1),
+      )
+
+      this.slides.forEach((slide) => {
+        slide.addEventListener(
+          'click',
+          (event) => {
+            const slot = slide.dataset.slot
+            if (slot === 'prev') {
+              event.preventDefault()
+              event.stopPropagation()
+              this.goTo(this.activeIndex - 1, -1)
+            } else if (slot === 'next') {
+              event.preventDefault()
+              event.stopPropagation()
+              this.goTo(this.activeIndex + 1, 1)
+            }
+          },
+          true,
+        )
+      })
+
+      this.dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          if (i === this.activeIndex) return
+          const forward = (i - this.activeIndex + this.total) % this.total
+          const backward = (this.activeIndex - i + this.total) % this.total
+          this.goTo(i, forward <= backward ? 1 : -1)
+        })
+      })
+
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          this.goTo(this.activeIndex - 1, -1)
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          this.goTo(this.activeIndex + 1, 1)
+        }
+      })
+
+      this.addEventListener(
+        'touchstart',
+        (event) => {
+          if (event.touches.length !== 1) return
+          this.touchStartX = event.touches[0].clientX
+          this.touchStartY = event.touches[0].clientY
+          this.trackingTouch = true
+        },
+        { passive: true },
+      )
+
+      this.addEventListener(
+        'touchend',
+        (event) => {
+          if (!this.trackingTouch || event.changedTouches.length === 0) return
+          this.trackingTouch = false
+          const dx = event.changedTouches[0].clientX - this.touchStartX
+          const dy = event.changedTouches[0].clientY - this.touchStartY
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) {
+              this.goTo(this.activeIndex + 1, 1)
+            } else {
+              this.goTo(this.activeIndex - 1, -1)
+            }
+          }
+        },
+        { passive: true },
+      )
+    }
+
+    private goTo(nextIndex: number, direction?: 1 | -1) {
+      const next = ((nextIndex % this.total) + this.total) % this.total
+      if (next === this.activeIndex) return
+
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+
+      const nextSlots = this.slides.map((_, i) =>
+        getCertificateSlot(i, next, this.total),
+      )
+
+      if (!reducedMotion && direction) {
+        const staging: { slide: HTMLElement; target: string }[] = []
+
+        this.slides.forEach((slide, i) => {
+          const prevSlot = slide.dataset.slot
+          const nextSlot = nextSlots[i]
+          if (
+            direction === 1 &&
+            nextSlot === 'next' &&
+            (prevSlot === 'prev' || prevSlot === 'hidden')
+          ) {
+            slide.classList.add('is-instant')
+            slide.dataset.slot = 'enter-right'
+            staging.push({ slide, target: nextSlot })
+          } else if (
+            direction === -1 &&
+            nextSlot === 'prev' &&
+            (prevSlot === 'next' || prevSlot === 'hidden')
+          ) {
+            slide.classList.add('is-instant')
+            slide.dataset.slot = 'enter-left'
+            staging.push({ slide, target: nextSlot })
+          }
+        })
+
+        if (staging.length > 0) {
+          // Force layout flush so staged cards animate from the outer edge.
+          void this.offsetWidth
+          staging.forEach(({ slide }) => slide.classList.remove('is-instant'))
+        }
+      }
+
+      this.slides.forEach((slide, i) => {
+        const slot = nextSlots[i]
+        const isHidden = slot === 'hidden'
+        slide.dataset.slot = slot
+        slide.setAttribute('aria-hidden', String(isHidden))
+        const focusable = slide.querySelector<HTMLElement>(
+          '[data-cert-focusable]',
+        )
+        if (focusable) {
+          focusable.setAttribute('tabindex', isHidden ? '-1' : '0')
+          if (slot !== 'active' && document.activeElement === focusable) {
+            focusable.blur()
+          }
+        }
+      })
+
+      this.dots.forEach((dot, i) => {
+        const isActive = i === next
+        dot.setAttribute('aria-pressed', String(isActive))
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false')
+      })
+
+      this.activeIndex = next
+    }
+  }
+
+  if (!customElements.get('certificate-slider')) {
+    customElements.define('certificate-slider', CertificateSlider)
+  }
+</script>
 
 <style>
   :global(.featured-tile) {
@@ -222,17 +502,186 @@ const certSummary = formatCertificateSummary(certificates)
     line-height: 1.7;
     max-width: 52ch;
   }
-  .certificate-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 16px;
+
+  /* —— Slider shell —— */
+  .certificate-slider {
+    display: block;
+    margin-top: 10px;
   }
+  .certificate-slider-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .certificate-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: clip;
+    padding-block: 16px 20px;
+  }
+  .certificate-stage {
+    position: relative;
+    width: 100%;
+    min-height: 272px;
+  }
+  .certificate-slide {
+    position: absolute;
+    top: 18px;
+    left: 36%;
+    width: 28%;
+    height: 228px;
+    transition:
+      left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.38s ease;
+  }
+  .certificate-slide.is-instant {
+    transition: none !important;
+  }
+  .certificate-slide[data-slot='active'] {
+    left: 32%;
+    width: 36%;
+    top: 0;
+    height: 264px;
+    opacity: 1;
+    z-index: 3;
+  }
+  .certificate-slide[data-slot='prev'] {
+    left: 1%;
+    width: 28%;
+    top: 18px;
+    height: 228px;
+    opacity: 0.92;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .certificate-slide[data-slot='next'] {
+    left: 71%;
+    width: 28%;
+    top: 18px;
+    height: 228px;
+    opacity: 0.92;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .certificate-slide[data-slot='prev']:hover,
+  .certificate-slide[data-slot='next']:hover {
+    opacity: 1;
+  }
+  .certificate-slide[data-slot='hidden'] {
+    left: 36%;
+    width: 28%;
+    top: 24px;
+    height: 216px;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .certificate-slide[data-slot='enter-left'] {
+    left: -14%;
+    width: 24%;
+    top: 24px;
+    height: 216px;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .certificate-slide[data-slot='enter-right'] {
+    left: 90%;
+    width: 24%;
+    top: 24px;
+    height: 216px;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* —— Arrows —— */
+  .certificate-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: 0 4px 14px -8px hsl(var(--foreground) / 0.25);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .certificate-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .certificate-nav:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    transform: scale(1.05);
+  }
+  .certificate-nav:active {
+    transform: scale(0.96);
+  }
+  .certificate-nav:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* —— Pagination dots —— */
+  .certificate-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .certificate-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: hsl(var(--border));
+    cursor: pointer;
+    transition:
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.25s ease;
+  }
+  .certificate-dot:hover {
+    background: hsl(var(--muted-foreground) / 0.65);
+  }
+  .certificate-dot[aria-pressed='true'] {
+    width: 22px;
+    background: hsl(var(--primary));
+  }
+  .certificate-dot:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* —— Flip card —— */
   .certificate-flip {
     display: block;
-    perspective: 1000px;
+    width: 100%;
+    height: 100%;
     border-radius: 0.75rem;
     outline: none;
+  }
+  .certificate-slide[data-slot='active'] .certificate-flip {
+    perspective: 1000px;
   }
   .certificate-flip:focus-visible {
     box-shadow: 0 0 0 2px hsl(var(--primary));
@@ -241,12 +690,20 @@ const certSummary = formatCertificateSummary(certificates)
     position: relative;
     width: 100%;
     height: 100%;
+  }
+  .certificate-slide[data-slot='active'] .certificate-flip-inner {
     transform-style: preserve-3d;
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .certificate-flip:hover .certificate-flip-inner,
-  .certificate-flip:focus-within .certificate-flip-inner,
-  .certificate-flip:focus-visible .certificate-flip-inner {
+  .certificate-slide[data-slot='active']
+    .certificate-flip:hover
+    .certificate-flip-inner,
+  .certificate-slide[data-slot='active']
+    .certificate-flip:focus-within
+    .certificate-flip-inner,
+  .certificate-slide[data-slot='active']
+    .certificate-flip:focus-visible
+    .certificate-flip-inner {
     transform: rotateY(180deg);
   }
   .certificate-face {
@@ -266,10 +723,21 @@ const certSummary = formatCertificateSummary(certificates)
   }
   .certificate-face--front {
     background: hsl(var(--secondary) / 0.35);
-    transition: border-color 0.25s ease;
+    transition:
+      border-color 0.25s ease,
+      background 0.25s ease,
+      box-shadow 0.3s ease;
   }
-  .certificate-flip:hover .certificate-face--front {
-    border-color: hsl(var(--primary) / 0.4);
+  .certificate-slide[data-slot='active'] .certificate-face--front {
+    border-color: hsl(var(--primary) / 0.5);
+    background: linear-gradient(
+      180deg,
+      hsl(var(--primary) / 0.08),
+      hsl(var(--card)) 60%
+    );
+    box-shadow:
+      0 18px 40px -22px hsl(var(--primary) / 0.38),
+      0 10px 22px -16px hsl(var(--foreground) / 0.22);
   }
   .certificate-flip-hint {
     position: absolute;
@@ -278,11 +746,16 @@ const certSummary = formatCertificateSummary(certificates)
     font-size: 0.875rem;
     line-height: 1;
     color: hsl(var(--muted-foreground));
-    opacity: 0.4;
+    opacity: 0;
     transition: opacity 0.2s ease;
   }
-  .certificate-flip:hover .certificate-flip-hint {
-    opacity: 0.8;
+  .certificate-slide[data-slot='active'] .certificate-flip-hint {
+    opacity: 0.45;
+  }
+  .certificate-slide[data-slot='active']
+    .certificate-flip:hover
+    .certificate-flip-hint {
+    opacity: 0.85;
   }
   .certificate-face--back {
     position: absolute;
@@ -340,15 +813,17 @@ const certSummary = formatCertificateSummary(certificates)
     background: hsl(var(--secondary) / 0.28);
   }
   .certificate-flip--planned .certificate-badge {
-    filter: grayscale(75%);
-    opacity: 0.65;
+    filter: grayscale(100%) contrast(1.02);
+    opacity: 0.72;
     transition:
-      filter 0.25s ease,
-      opacity 0.25s ease;
+      filter 0.3s ease,
+      opacity 0.3s ease;
   }
-  .certificate-flip--planned:hover .certificate-badge {
-    filter: grayscale(50%);
-    opacity: 0.8;
+  .certificate-slide[data-slot='active']
+    .certificate-flip--planned
+    .certificate-badge {
+    filter: grayscale(100%) contrast(1.04);
+    opacity: 0.82;
   }
   .certificate-status {
     position: absolute;
@@ -369,9 +844,18 @@ const certSummary = formatCertificateSummary(certificates)
     text-transform: uppercase;
   }
   .certificate-badge {
-    width: 112px;
-    height: 112px;
+    width: 94px;
+    height: 94px;
     object-fit: contain;
+    transition:
+      width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.3s ease,
+      opacity 0.3s ease;
+  }
+  .certificate-slide[data-slot='active'] .certificate-badge {
+    width: 124px;
+    height: 124px;
   }
   .certificate-name {
     margin-top: 10px;
@@ -379,6 +863,10 @@ const certSummary = formatCertificateSummary(certificates)
     font-weight: 600;
     line-height: 1.3;
     color: hsl(var(--foreground));
+    transition: font-size 0.32s ease;
+  }
+  .certificate-slide[data-slot='active'] .certificate-name {
+    font-size: 0.9375rem;
   }
   .certificate-level {
     margin-top: 4px;
@@ -418,34 +906,127 @@ const certSummary = formatCertificateSummary(certificates)
     font-size: 0.72rem;
     letter-spacing: 0.03em;
   }
-  @media (max-width: 700px) {
-    .featured-copy {
-      padding: 26px;
+
+  @media (max-width: 900px) {
+    .certificate-slide[data-slot='prev'] {
+      left: 0;
+      width: 29%;
     }
-    .featured-description {
-      max-width: none;
+    .certificate-slide[data-slot='active'] {
+      left: 32%;
+      width: 36%;
     }
-    .certificate-grid {
-      gap: 14px;
+    .certificate-slide[data-slot='next'] {
+      left: 71%;
+      width: 29%;
     }
     .certificate-badge {
       width: 84px;
       height: 84px;
     }
-    .featured-role {
-      margin-top: 24px;
+    .certificate-slide[data-slot='active'] .certificate-badge {
+      width: 112px;
+      height: 112px;
     }
   }
-  @media (max-width: 480px) {
-    .certificate-grid {
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  @media (max-width: 700px) {
+    .featured-copy {
+      padding: 24px 20px;
+    }
+    .featured-description {
+      max-width: none;
+    }
+    .featured-role {
+      margin-top: 18px;
+    }
+  }
+  @media (max-width: 639px) {
+    .certificate-slider-row {
+      gap: 0;
+    }
+    .certificate-viewport {
+      padding-block: 12px 16px;
+    }
+    .certificate-stage {
+      min-height: 252px;
+    }
+    .certificate-slide[data-slot='active'] {
+      left: 11%;
+      width: 78%;
+      top: 0;
+      height: 244px;
+    }
+    .certificate-slide[data-slot='prev'] {
+      left: -62%;
+      width: 68%;
+      top: 14px;
+      height: 216px;
+      opacity: 0.45;
+    }
+    .certificate-slide[data-slot='next'] {
+      left: 94%;
+      width: 68%;
+      top: 14px;
+      height: 216px;
+      opacity: 0.45;
+    }
+    .certificate-slide[data-slot='enter-left'] {
+      left: -82%;
+      width: 64%;
+      top: 18px;
+      height: 210px;
+    }
+    .certificate-slide[data-slot='enter-right'] {
+      left: 118%;
+      width: 64%;
+      top: 18px;
+      height: 210px;
+    }
+    .certificate-badge {
+      width: 84px;
+      height: 84px;
+    }
+    .certificate-slide[data-slot='active'] .certificate-badge {
+      width: 104px;
+      height: 104px;
+    }
+    .certificate-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+    }
+    .certificate-nav:hover {
+      transform: translateY(-50%) scale(1.05);
+    }
+    .certificate-nav:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+    .certificate-nav--prev {
+      left: -4px;
+    }
+    .certificate-nav--next {
+      right: -4px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .certificate-slide {
+      transition: none !important;
+    }
+    .certificate-dot {
+      transition: none !important;
+    }
     .certificate-flip-inner,
-    .certificate-flip:hover .certificate-flip-inner,
-    .certificate-flip:focus-within .certificate-flip-inner,
-    .certificate-flip:focus-visible .certificate-flip-inner {
+    .certificate-slide[data-slot='active']
+      .certificate-flip:hover
+      .certificate-flip-inner,
+    .certificate-slide[data-slot='active']
+      .certificate-flip:focus-within
+      .certificate-flip-inner,
+    .certificate-slide[data-slot='active']
+      .certificate-flip:focus-visible
+      .certificate-flip-inner {
       transform: none !important;
       transition: none !important;
     }
@@ -454,9 +1035,15 @@ const certSummary = formatCertificateSummary(certificates)
       opacity: 0;
       pointer-events: none;
     }
-    .certificate-flip:hover .certificate-face--back,
-    .certificate-flip:focus-within .certificate-face--back,
-    .certificate-flip:focus-visible .certificate-face--back {
+    .certificate-slide[data-slot='active']
+      .certificate-flip:hover
+      .certificate-face--back,
+    .certificate-slide[data-slot='active']
+      .certificate-flip:focus-within
+      .certificate-face--back,
+    .certificate-slide[data-slot='active']
+      .certificate-flip:focus-visible
+      .certificate-face--back {
       opacity: 1;
       pointer-events: auto;
     }

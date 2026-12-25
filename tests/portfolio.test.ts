@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  CONTACT_TOPICS,
+  MIN_CONTACT_FILL_MS,
+  buildWeb3FormsPayload,
+  isLikelySpam,
+  validateContactInput,
+} from '../packages/portfolio/contact.ts'
+import {
   applyContactFormSubmission,
   clearContactState,
   CV_CONTACT_KEYS,
@@ -19,12 +26,16 @@ import {
 } from '../packages/portfolio/cv.ts'
 import {
   buildLog,
+  buildOsmTileGrid,
   durationSince,
   flattenSkill,
   formatDurationParts,
   formatMonthYear,
+  getCertificateSlot,
+  getInitialCertificateIndex,
   groupRolesByCompany,
   MONTHS,
+  parsePlaceCoordinates,
   yearsOfExperience,
   yearsSince,
 } from '../packages/portfolio/lib.ts'
@@ -411,4 +422,185 @@ test('formatCertificateSummary formats empty, earned-only, planned-only, and mix
     ]),
     '1 Earned · 2 Planned',
   )
+})
+
+test('getInitialCertificateIndex favors featured flag, middle of 3+, or 0', () => {
+  assert.equal(getInitialCertificateIndex([]), 0)
+  assert.equal(getInitialCertificateIndex([{}]), 0)
+  assert.equal(getInitialCertificateIndex([{}, {}]), 0)
+  assert.equal(getInitialCertificateIndex([{}, {}, {}]), 1)
+  assert.equal(getInitialCertificateIndex([{}, {}, {}, {}, {}]), 1)
+  assert.equal(
+    getInitialCertificateIndex([{}, {}, { featured: true }, {}]),
+    2,
+  )
+})
+
+test('getCertificateSlot resolves prev, active, next, and hidden slots with wrap-around', () => {
+  // Invalid bounds
+  assert.equal(getCertificateSlot(0, 0, 0), 'hidden')
+  assert.equal(getCertificateSlot(-1, 0, 3), 'hidden')
+  assert.equal(getCertificateSlot(3, 0, 3), 'hidden')
+
+  // 1 item
+  assert.equal(getCertificateSlot(0, 0, 1), 'active')
+
+  // 2 items
+  assert.equal(getCertificateSlot(0, 0, 2), 'active')
+  assert.equal(getCertificateSlot(1, 0, 2), 'next')
+  assert.equal(getCertificateSlot(0, 1, 2), 'next')
+  assert.equal(getCertificateSlot(1, 1, 2), 'active')
+
+  // 3 items centered on 1
+  assert.deepEqual(
+    [0, 1, 2].map((i) => getCertificateSlot(i, 1, 3)),
+    ['prev', 'active', 'next'],
+  )
+  // 3 items wrapped around 0 and 2
+  assert.deepEqual(
+    [0, 1, 2].map((i) => getCertificateSlot(i, 0, 3)),
+    ['active', 'next', 'prev'],
+  )
+  assert.deepEqual(
+    [0, 1, 2].map((i) => getCertificateSlot(i, 2, 3)),
+    ['next', 'prev', 'active'],
+  )
+
+  // 5 items centered on 0 (negative & overflow activeIndex normalized)
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((i) => getCertificateSlot(i, 0, 5)),
+    ['active', 'next', 'hidden', 'hidden', 'prev'],
+  )
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((i) => getCertificateSlot(i, -1, 5)),
+    ['next', 'hidden', 'hidden', 'prev', 'active'],
+  )
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((i) => getCertificateSlot(i, 6, 5)),
+    ['prev', 'active', 'next', 'hidden', 'hidden'],
+  )
+})
+
+test('parsePlaceCoordinates prefers explicit fields and falls back to embed/link URLs', () => {
+  assert.deepEqual(
+    parsePlaceCoordinates({
+      lat: 21.0285,
+      lon: 105.8542,
+      zoom: 12,
+      embed: 'https://www.openstreetmap.org/export/embed.html?marker=0%2C0',
+      link: 'https://www.openstreetmap.org/?mlat=1&mlon=2#map=15/1/2',
+    }),
+    { lat: 21.0285, lon: 105.8542, zoom: 12 },
+  )
+
+  assert.deepEqual(
+    parsePlaceCoordinates({
+      embed:
+        'https://www.openstreetmap.org/export/embed.html?bbox=0&layer=mapnik&marker=21.0285%2C105.8542',
+      link: 'https://www.openstreetmap.org/?mlat=21.0285&mlon=105.8542#map=14/21.0285/105.8542',
+    }),
+    { lat: 21.0285, lon: 105.8542, zoom: 14 },
+  )
+
+  assert.deepEqual(
+    parsePlaceCoordinates({
+      embed: 'https://example.com/no-marker',
+      link: 'https://www.openstreetmap.org/?mlat=10.7769&mlon=106.7009',
+    }),
+    { lat: 10.7769, lon: 106.7009, zoom: 13 },
+  )
+})
+
+test('buildOsmTileGrid computes centered tile counts, integer offsets, and antimeridian wrap', () => {
+  const grid = buildOsmTileGrid(21.0285, 105.8542, 13, 7, 3)
+  assert.equal(grid.width, 7 * 256)
+  assert.equal(grid.height, 3 * 256)
+  assert.equal(grid.tiles.length, 21)
+  assert.equal(Number.isInteger(grid.offsetX), true)
+  assert.equal(Number.isInteger(grid.offsetY), true)
+
+  const center = grid.tiles.find((t) => t.col === 3 && t.row === 1)!
+  assert.equal(center.z, 13)
+  assert.equal(center.url, `https://tile.openstreetmap.org/13/${center.x}/${center.y}.png`)
+
+  // Wrap around antimeridian (lon = 179.9)
+  const wrapped = buildOsmTileGrid(0, 179.9, 2, 5, 1)
+  assert.equal(wrapped.tiles.length, 5)
+  assert.ok(wrapped.tiles.every((t) => t.x >= 0 && t.x < 4))
+  assert.ok(wrapped.tiles.some((t) => t.x === 0))
+})
+
+// --- contact.ts ---
+
+test('validateContactInput trims valid input, normalizes unknown topic, and rejects invalid fields', () => {
+  const valid = validateContactInput({
+    name: '  Jane Doe  ',
+    email: '  jane@company.com ',
+    topic: 'Consulting',
+    message: '  We have a Senior Backend role we would love to share.  ',
+  })
+  assert.equal(valid.ok, true)
+  if (valid.ok) {
+    assert.deepEqual(valid.data, {
+      name: 'Jane Doe',
+      email: 'jane@company.com',
+      topic: 'Consulting',
+      message: 'We have a Senior Backend role we would love to share.',
+    })
+  }
+
+  const fallbackTopic = validateContactInput({
+    name: 'Jane',
+    email: 'jane@company.com',
+    topic: 'Unknown',
+    message: 'Hello, reaching out about an opportunity.',
+  })
+  assert.equal(fallbackTopic.ok, true)
+  if (fallbackTopic.ok) {
+    assert.equal(fallbackTopic.data.topic, CONTACT_TOPICS[0])
+  }
+
+  assert.deepEqual(
+    validateContactInput({ name: 'A', email: 'jane@company.com', message: 'Long enough message' }),
+    { ok: false, field: 'name', error: 'Please enter your name.' },
+  )
+  assert.deepEqual(
+    validateContactInput({ name: 'Jane', email: 'not-an-email', message: 'Long enough message' }),
+    { ok: false, field: 'email', error: 'Please enter a valid email address.' },
+  )
+  assert.deepEqual(
+    validateContactInput({ name: 'Jane', email: 'jane@company.com', message: 'Too short' }),
+    { ok: false, field: 'message', error: 'Please write at least 10 characters in your message.' },
+  )
+})
+
+test('isLikelySpam detects filled honeypot and fast bot submissions', () => {
+  assert.equal(isLikelySpam('spam-bot', 1000, 10000), true)
+  assert.equal(isLikelySpam('', 1000, 1000 + MIN_CONTACT_FILL_MS - 1), true)
+  assert.equal(isLikelySpam('   ', 1000, 1000 + MIN_CONTACT_FILL_MS), false)
+  assert.equal(isLikelySpam(undefined, 0, 500), false)
+})
+
+test('buildWeb3FormsPayload formats subject, replyto, and botcheck', () => {
+  const payload = buildWeb3FormsPayload(
+    'test-key',
+    {
+      name: 'Jane Doe',
+      email: 'jane@company.com',
+      topic: 'Job Opportunity',
+      message: 'Interested in connecting regarding a backend role.',
+    },
+    'Anh Le Trung',
+  )
+  assert.deepEqual(payload, {
+    access_key: 'test-key',
+    subject: '[Anh Le Trung] Job Opportunity — Jane Doe',
+    from_name: 'Jane Doe',
+    replyto: 'jane@company.com',
+    name: 'Jane Doe',
+    email: 'jane@company.com',
+    topic: 'Job Opportunity',
+    message: 'Interested in connecting regarding a backend role.',
+    botcheck: false,
+  })
 })

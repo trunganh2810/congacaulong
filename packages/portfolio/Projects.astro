@@ -1,4 +1,5 @@
 ---
+import { getCertificateSlot } from './lib.ts'
 import type { ProjectItem } from './types.ts'
 
 interface Props {
@@ -12,6 +13,13 @@ const {
   title = 'Projects',
   intro = 'Selected systems and products I have contributed to and shipped.',
 } = Astro.props
+
+const initialIndex = projects.length >= 3 ? 1 : 0
+const canSlide = projects.length > 1
+const initialCounter =
+  projects.length > 0
+    ? `${String(initialIndex + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`
+    : ''
 ---
 
 <section aria-labelledby="projects-heading" class="mt-16">
@@ -20,205 +28,528 @@ const {
   </h2>
   <p class="text-muted-foreground mt-2 max-w-2xl text-sm">{intro}</p>
 
-  <project-showcase class="block">
-    <ol class="mt-8 grid grid-cols-1 items-start gap-5 md:grid-cols-3">
-      {projects.map((project, i) => {
-        const indexLabel = String(i + 1).padStart(2, '0')
-        return (
-          <li>
-            <div class="inplace-scene" data-inplace-card data-flipped="false">
-              <div class="inplace-inner">
-                <div class="inplace-face inplace-front" data-front-face>
-                  <button
-                    type="button"
-                    data-inplace-open
-                    aria-expanded="false"
-                    aria-label={`Flip ${project.title} to view details`}
-                    class="group border-border/70 bg-card hover:border-primary/40 focus-visible:ring-primary flex h-full w-full cursor-pointer flex-col justify-between rounded-xl border p-5 text-left transition-all duration-200 outline-none hover:shadow-[0_14px_32px_-22px_hsl(var(--foreground)/0.28)] focus-visible:ring-2 focus-visible:ring-offset-2 sm:p-6"
-                  >
-                    <div>
-                      <span class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
-                        {indexLabel}
-                        {project.context && ` · ${project.context}`}
-                      </span>
-                      <h3 class="group-hover:text-primary mt-2.5 text-xl font-semibold tracking-tight transition-colors">
-                        {project.title}
-                      </h3>
-                      <p class="text-foreground/80 mt-2.5 text-justify text-sm leading-relaxed">
-                        {project.summary}
-                      </p>
-                    </div>
+  {projects.length > 0 && (
+    <project-slider
+      class="project-slider mt-8 block"
+      data-initial-index={initialIndex}
+      data-total={projects.length}
+      data-has-flipped="false"
+    >
+      <div class="project-slider-row">
+        {canSlide && (
+          <button
+            type="button"
+            class="project-nav project-nav--prev"
+            data-proj-prev
+            aria-label="Previous project"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+        )}
 
-                    <span class="text-muted-foreground group-hover:text-primary mt-5 inline-flex items-center gap-1.5 font-mono text-xs transition-colors">
-                      View details ↻
-                    </span>
-                  </button>
-                </div>
-
+        <div
+          class="project-viewport"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={title}
+        >
+          <div class="project-stage">
+            {projects.map((project, i) => {
+              const indexLabel = String(i + 1).padStart(2, '0')
+              const slot = getCertificateSlot(i, initialIndex, projects.length)
+              const isHidden = slot === 'hidden'
+              return (
                 <div
-                  class="inplace-face inplace-back border-primary/40 bg-card flex flex-col rounded-xl border p-5 shadow-[0_18px_38px_-22px_hsl(var(--foreground)/0.3)] sm:p-6"
-                  data-back-face
-                  aria-hidden="true"
+                  class="project-slide"
+                  data-proj-slide={i}
+                  data-slot={slot}
+                  aria-hidden={isHidden ? 'true' : 'false'}
                 >
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                      {project.context && (
-                        <p class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
-                          {project.context}
-                        </p>
-                      )}
-                      <h3 class="mt-0.5 text-xl font-semibold tracking-tight">
-                        {project.title}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      data-inplace-close
-                      aria-label={`Flip ${project.title} back`}
-                      class="border-border/80 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground focus-visible:ring-primary shrink-0 cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs leading-none transition-colors outline-none focus-visible:ring-2"
-                    >
-                      ↺ Back
-                    </button>
-                  </div>
+                  <div
+                    class="inplace-scene"
+                    data-inplace-card
+                    data-flipped="false"
+                  >
+                    <div class="inplace-inner">
+                      <div class="inplace-face inplace-front" data-front-face>
+                        <button
+                          type="button"
+                          data-inplace-open
+                          tabindex={isHidden ? -1 : 0}
+                          aria-expanded="false"
+                          aria-label={`Flip ${project.title} to view details`}
+                          class="project-front-btn group border-border/70 bg-card hover:border-primary/40 focus-visible:ring-primary flex h-full w-full cursor-pointer flex-col justify-between rounded-xl border p-5 text-left transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:p-6"
+                        >
+                          <div class="min-w-0">
+                            <span class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+                              {indexLabel}
+                              {project.context && ` · ${project.context}`}
+                            </span>
+                            <h3 class="project-title group-hover:text-primary mt-2.5 text-xl font-semibold tracking-tight transition-colors">
+                              {project.title}
+                            </h3>
+                            <p class="project-summary text-foreground/80 mt-2.5 text-justify text-sm leading-relaxed">
+                              {project.summary}
+                            </p>
+                          </div>
 
-                  <dl class="border-border/70 bg-secondary/40 mt-4 grid grid-cols-1 gap-2.5 rounded-lg border p-3.5">
-                    <div class="flex items-baseline justify-between gap-2">
-                      <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
-                        Duration
-                      </dt>
-                      <dd class="text-foreground text-right text-[0.8125rem] font-medium tabular-nums">
-                        {project.duration}
-                      </dd>
-                    </div>
-                    <div class="flex items-baseline justify-between gap-2">
-                      <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
-                        Team size
-                      </dt>
-                      <dd class="text-foreground text-right text-[0.8125rem] font-medium tabular-nums">
-                        {project.teamSize}
-                      </dd>
-                    </div>
-                    <div class="flex items-baseline justify-between gap-2">
-                      <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
-                        Role
-                      </dt>
-                      <dd class="text-foreground text-right text-[0.8125rem] font-medium">
-                        {project.role}
-                      </dd>
-                    </div>
-                  </dl>
+                          <span class="project-cta project-cta--active text-muted-foreground group-hover:text-primary mt-5 inline-flex items-center gap-1.5 font-mono text-xs transition-colors">
+                            View details ↻
+                          </span>
+                          <span class="project-cta project-cta--side text-muted-foreground group-hover:text-primary mt-5 inline-flex items-center gap-1.5 font-mono text-xs transition-colors">
+                            Focus project →
+                          </span>
+                        </button>
+                      </div>
 
-                  <div class="mt-4">
-                    <h4 class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.14em] uppercase">
-                      Responsibilities
-                    </h4>
-                    <ul class="text-foreground/85 marker:text-primary/70 mt-2 list-disc space-y-1.5 pl-4 text-justify text-sm leading-relaxed">
-                      {project.responsibilities.map((item) => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
+                      <div
+                        class="inplace-face inplace-back border-primary/40 bg-card flex flex-col rounded-xl border p-5 shadow-[0_18px_38px_-22px_hsl(var(--foreground)/0.3)] sm:p-6"
+                        data-back-face
+                        aria-hidden="true"
+                      >
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="min-w-0">
+                            {project.context && (
+                              <p class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+                                {project.context}
+                              </p>
+                            )}
+                            <h3 class="mt-0.5 text-xl font-semibold tracking-tight">
+                              {project.title}
+                            </h3>
+                          </div>
+                          <button
+                            type="button"
+                            data-inplace-close
+                            aria-label={`Flip ${project.title} back`}
+                            class="border-border/80 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground focus-visible:ring-primary shrink-0 cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs leading-none transition-colors outline-none focus-visible:ring-2"
+                          >
+                            ↺ Back
+                          </button>
+                        </div>
 
-                  <div class="mt-4 pb-1">
-                    <h4 class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.14em] uppercase">
-                      Stack
-                    </h4>
-                    <ul class="relative mt-2 flex flex-wrap gap-1.5">
-                      {project.stack.map((rawTech) => {
-                        const tech =
-                          typeof rawTech === 'string'
-                            ? { label: rawTech }
-                            : rawTech
-                        const hasServices = Boolean(tech.services?.length)
-                        if (tech.highlight || hasServices) {
-                          const tone = tech.tone ?? 'amber'
-                          return (
-                            <li class="stack-glow-wrap">
-                              <button
-                                type="button"
-                                data-tone={tone}
-                                class="stack-glow-chip inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-                                aria-label={
-                                  hasServices
-                                    ? `${tech.label}: ${tech.services!.join(', ')}`
-                                    : tech.label
-                                }
-                              >
-                                <span
-                                  class="stack-glow-dot size-1.5 shrink-0 rounded-full"
-                                  aria-hidden="true"
-                                />
-                                <span>{tech.label}</span>
-                                {hasServices && (
-                                  <span
-                                    class="stack-glow-chevron text-[0.65rem] leading-none"
-                                    aria-hidden="true"
-                                  >
-                                    ▴
-                                  </span>
-                                )}
-                              </button>
-                              {hasServices && (
-                                <div
-                                  class="stack-popover-wrap"
-                                  role="tooltip"
-                                  data-tone={tone}
-                                >
-                                  <div class="stack-popover bg-card rounded-xl border p-3 shadow-lg">
-                                    <p class="text-muted-foreground mb-2 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
-                                      {tech.label}
-                                    </p>
-                                    <div class="flex flex-wrap gap-1.5">
-                                      {tech.services!.map((service) => (
-                                        <span class="border-border/80 bg-secondary/50 text-foreground inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[0.7rem]">
-                                          {service}
+                        <dl class="border-border/70 bg-secondary/40 mt-4 grid grid-cols-1 gap-2.5 rounded-lg border p-3.5">
+                          <div class="flex items-baseline justify-between gap-2">
+                            <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
+                              Duration
+                            </dt>
+                            <dd class="text-foreground text-right text-[0.8125rem] font-medium tabular-nums">
+                              {project.duration}
+                            </dd>
+                          </div>
+                          <div class="flex items-baseline justify-between gap-2">
+                            <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
+                              Team size
+                            </dt>
+                            <dd class="text-foreground text-right text-[0.8125rem] font-medium tabular-nums">
+                              {project.teamSize}
+                            </dd>
+                          </div>
+                          <div class="flex items-baseline justify-between gap-2">
+                            <dt class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.12em] uppercase">
+                              Role
+                            </dt>
+                            <dd class="text-foreground text-right text-[0.8125rem] font-medium">
+                              {project.role}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div class="mt-4">
+                          <h4 class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.14em] uppercase">
+                            Responsibilities
+                          </h4>
+                          <ul class="text-foreground/85 marker:text-primary/70 mt-2 list-disc space-y-1.5 pl-4 text-justify text-sm leading-relaxed">
+                            {project.responsibilities.map((item) => (
+                              <li>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div class="mt-4 pb-1">
+                          <h4 class="text-muted-foreground font-mono text-[0.68rem] tracking-[0.14em] uppercase">
+                            Stack
+                          </h4>
+                          <ul class="relative mt-2 flex flex-wrap gap-1.5">
+                            {project.stack.map((rawTech) => {
+                              const tech =
+                                typeof rawTech === 'string'
+                                  ? { label: rawTech }
+                                  : rawTech
+                              const hasServices = Boolean(tech.services?.length)
+                              if (tech.highlight || hasServices) {
+                                const tone = tech.tone ?? 'amber'
+                                return (
+                                  <li class="stack-glow-wrap">
+                                    <button
+                                      type="button"
+                                      data-tone={tone}
+                                      class="stack-glow-chip inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                                      aria-label={
+                                        hasServices
+                                          ? `${tech.label}: ${tech.services!.join(', ')}`
+                                          : tech.label
+                                      }
+                                    >
+                                      <span
+                                        class="stack-glow-dot size-1.5 shrink-0 rounded-full"
+                                        aria-hidden="true"
+                                      />
+                                      <span>{tech.label}</span>
+                                      {hasServices && (
+                                        <span
+                                          class="stack-glow-chevron text-[0.65rem] leading-none"
+                                          aria-hidden="true"
+                                        >
+                                          ▴
                                         </span>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </li>
-                          )
-                        }
-                        return (
-                          <li class="bg-muted/50 text-muted-foreground inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs">
-                            {tech.label}
-                          </li>
-                        )
-                      })}
-                    </ul>
+                                      )}
+                                    </button>
+                                    {hasServices && (
+                                      <div
+                                        class="stack-popover-wrap"
+                                        role="tooltip"
+                                        data-tone={tone}
+                                      >
+                                        <div class="stack-popover bg-card rounded-xl border p-3 shadow-lg">
+                                          <p class="text-muted-foreground mb-2 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+                                            {tech.label}
+                                          </p>
+                                          <div class="flex flex-wrap gap-1.5">
+                                            {tech.services!.map((service) => (
+                                              <span class="border-border/80 bg-secondary/50 text-foreground inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[0.7rem]">
+                                                {service}
+                                              </span>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </li>
+                                )
+                              }
+                              return (
+                                <li class="bg-muted/50 text-muted-foreground inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs">
+                                  {tech.label}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  </project-showcase>
+              )
+            })}
+          </div>
+        </div>
+
+        {canSlide && (
+          <button
+            type="button"
+            class="project-nav project-nav--next"
+            data-proj-next
+            aria-label="Next project"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {canSlide && (
+        <div class="project-footer">
+          <div
+            class="project-dots"
+            role="group"
+            aria-label="Choose project"
+          >
+            {projects.map((project, i) => {
+              const isActive = i === initialIndex
+              return (
+                <button
+                  type="button"
+                  class="project-dot"
+                  data-proj-dot={i}
+                  aria-label={`Show ${project.title}`}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  aria-current={isActive ? 'true' : 'false'}
+                />
+              )
+            })}
+          </div>
+          <span class="project-counter" data-proj-counter>
+            {initialCounter}
+          </span>
+        </div>
+      )}
+    </project-slider>
+  )}
 </section>
 
 <style>
-  .inplace-scene {
+  /* —— Slider shell —— */
+  .project-slider-row {
     position: relative;
-    height: 268px;
-    perspective: 1200px;
-    transition: height 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .project-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: clip;
+    padding-block: 14px 20px;
+  }
+  .project-stage {
+    position: relative;
+    width: 100%;
+    min-height: 316px;
+    transition: min-height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  project-slider[data-has-flipped='true'] .project-stage {
+    min-height: 516px;
   }
 
-  .inplace-scene[data-flipped='true'] {
-    height: 480px;
+  .project-slide {
+    position: absolute;
+    left: 35%;
+    width: 30%;
+    top: 24px;
+    transition:
+      left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.38s ease;
+  }
+  .project-slide.is-instant {
+    transition: none !important;
+  }
+  .project-slide[data-slot='active'] {
+    left: 31.5%;
+    width: 37%;
+    top: 0;
+    opacity: 1;
+    z-index: 3;
+  }
+  .project-slide[data-slot='prev'] {
+    left: 0;
+    width: 29%;
+    top: 18px;
+    opacity: 0.88;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .project-slide[data-slot='next'] {
+    left: 71%;
+    width: 29%;
+    top: 18px;
+    opacity: 0.88;
+    z-index: 2;
+    cursor: pointer;
+  }
+  .project-slide[data-slot='prev']:hover,
+  .project-slide[data-slot='next']:hover {
+    opacity: 1;
+  }
+  .project-slide[data-slot='hidden'] {
+    left: 35%;
+    width: 30%;
+    top: 24px;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .project-slide[data-slot='enter-left'] {
+    left: -18%;
+    width: 26%;
+    top: 24px;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .project-slide[data-slot='enter-right'] {
+    left: 92%;
+    width: 26%;
+    top: 24px;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Active card front emphasis */
+  .project-slide[data-slot='active'] .project-front-btn {
+    border-color: hsl(var(--primary) / 0.45);
+    background: linear-gradient(
+      180deg,
+      hsl(var(--primary) / 0.07),
+      hsl(var(--card)) 58%
+    );
+    box-shadow:
+      0 18px 40px -22px hsl(var(--primary) / 0.35),
+      0 10px 22px -16px hsl(var(--foreground) / 0.22);
+  }
+  .project-slide[data-slot='active'] .project-title {
+    font-size: 1.375rem;
+  }
+  .project-slide[data-slot='prev'] .project-summary,
+  .project-slide[data-slot='next'] .project-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .project-cta--side {
+    display: none;
+  }
+  .project-slide[data-slot='prev'] .project-cta--active,
+  .project-slide[data-slot='next'] .project-cta--active {
+    display: none;
+  }
+  .project-slide[data-slot='prev'] .project-cta--side,
+  .project-slide[data-slot='next'] .project-cta--side {
+    display: inline-flex;
+  }
+
+  /* Expanded active card when flipped */
+  .project-slide[data-slot='active'].is-flipped,
+  .project-slide[data-slot='active']:has(.inplace-scene[data-flipped='true']) {
+    left: 26%;
+    width: 48%;
+    z-index: 6;
+  }
+
+  /* —— Arrows —— */
+  .project-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    z-index: 7;
+    box-shadow: 0 4px 14px -8px hsl(var(--foreground) / 0.25);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .project-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .project-nav:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    transform: scale(1.05);
+  }
+  .project-nav:active {
+    transform: scale(0.96);
+  }
+  .project-nav:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* —— Pagination dots & counter —— */
+  .project-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .project-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .project-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: hsl(var(--border));
+    cursor: pointer;
+    transition:
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.25s ease;
+  }
+  .project-dot:hover {
+    background: hsl(var(--muted-foreground) / 0.65);
+  }
+  .project-dot[aria-pressed='true'] {
+    width: 22px;
+    background: hsl(var(--primary));
+  }
+  .project-dot:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+  .project-counter {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: hsl(var(--muted-foreground));
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* —— In-place 3D flip (active card only for crisp 2D side cards) —— */
+  .inplace-scene {
+    position: relative;
+    height: 272px;
+    transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .project-slide[data-slot='active'] .inplace-scene {
+    height: 304px;
+    perspective: 1200px;
+  }
+  .project-slide[data-slot='active'] .inplace-scene[data-flipped='true'] {
+    height: 496px;
   }
 
   .inplace-inner {
     position: absolute;
     inset: 0;
+  }
+  .project-slide[data-slot='active'] .inplace-inner {
     transform-style: preserve-3d;
     transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-
-  .inplace-scene[data-flipped='true'] .inplace-inner {
+  .project-slide[data-slot='active']
+    .inplace-scene[data-flipped='true']
+    .inplace-inner {
     transform: rotateY(180deg);
   }
 
@@ -228,29 +559,29 @@ const {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
-
   .inplace-front {
     pointer-events: auto;
   }
-
   .inplace-back {
     transform: rotateY(180deg);
     overflow-y: auto;
     pointer-events: none;
   }
-
+  .project-slide:not([data-slot='active']) .inplace-back {
+    opacity: 0;
+    visibility: hidden;
+  }
   .inplace-scene[data-flipped='true'] .inplace-front {
     pointer-events: none;
   }
-
   .inplace-scene[data-flipped='true'] .inplace-back {
     pointer-events: auto;
   }
 
+  /* —— Highlighted stack chips & popovers —— */
   .stack-glow-wrap {
     z-index: 1;
   }
-
   .stack-glow-chip[data-tone='amber'] {
     background: linear-gradient(135deg, #fff6ea 0%, #ffe6c7 100%);
     border: 1px solid hsl(28 90% 52% / 0.65);
@@ -258,16 +589,13 @@ const {
     box-shadow: 0 0 10px -1px hsl(28 95% 52% / 0.45);
     animation: stack-glow-amber 2.4s ease-in-out infinite;
   }
-
   .stack-glow-chip[data-tone='amber'] .stack-glow-dot {
     background: #ea7b1c;
     box-shadow: 0 0 6px hsl(28 95% 52% / 0.75);
   }
-
   .stack-glow-chip[data-tone='amber']:focus-visible {
     --tw-ring-color: rgb(234 123 28 / 0.6);
   }
-
   .stack-glow-chip[data-tone='blue'] {
     background: linear-gradient(135deg, #eef7ff 0%, #d4ebff 100%);
     border: 1px solid hsl(206 100% 42% / 0.6);
@@ -275,27 +603,22 @@ const {
     box-shadow: 0 0 10px -1px hsl(206 100% 45% / 0.45);
     animation: stack-glow-blue 2.4s ease-in-out infinite;
   }
-
   .stack-glow-chip[data-tone='blue'] .stack-glow-dot {
     background: #0078d4;
     box-shadow: 0 0 6px hsl(206 100% 45% / 0.75);
   }
-
   .stack-glow-chip[data-tone='blue']:focus-visible {
     --tw-ring-color: rgb(0 120 212 / 0.55);
   }
-
   .stack-glow-chip {
     transition:
       box-shadow 0.2s ease,
       border-color 0.2s ease,
       transform 0.2s ease;
   }
-
   .stack-glow-chevron {
     transition: transform 0.2s ease;
   }
-
   .stack-popover-wrap {
     position: absolute;
     left: 0;
@@ -312,37 +635,30 @@ const {
       visibility 0.2s ease;
     z-index: 40;
   }
-
   .stack-popover-wrap[data-tone='amber'] .stack-popover {
     border-color: rgb(234 123 28 / 0.35);
   }
-
   .stack-popover-wrap[data-tone='blue'] .stack-popover {
     border-color: rgb(0 120 212 / 0.35);
   }
-
   .stack-glow-wrap:is(:hover, :focus-within) {
     z-index: 30;
   }
-
   .stack-glow-wrap:is(:hover, :focus-within)
     .stack-glow-chip[data-tone='amber'] {
     border-color: hsl(28 95% 48% / 0.9);
     box-shadow: 0 0 16px 0 hsl(28 95% 52% / 0.7);
     transform: translateY(-1px);
   }
-
   .stack-glow-wrap:is(:hover, :focus-within)
     .stack-glow-chip[data-tone='blue'] {
     border-color: hsl(206 100% 38% / 0.9);
     box-shadow: 0 0 16px 0 hsl(206 100% 45% / 0.68);
     transform: translateY(-1px);
   }
-
   .stack-glow-wrap:is(:hover, :focus-within) .stack-glow-chevron {
     transform: rotate(180deg);
   }
-
   .stack-glow-wrap:is(:hover, :focus-within) .stack-popover-wrap {
     opacity: 1;
     visibility: visible;
@@ -359,7 +675,6 @@ const {
       box-shadow: 0 0 16px 0 hsl(28 95% 52% / 0.72);
     }
   }
-
   @keyframes stack-glow-blue {
     0%,
     100% {
@@ -370,15 +685,90 @@ const {
     }
   }
 
+  @media (max-width: 767px) {
+    .project-slider-row {
+      gap: 0;
+    }
+    .project-viewport {
+      padding-block: 10px 16px;
+    }
+    .project-stage {
+      min-height: 300px;
+    }
+    project-slider[data-has-flipped='true'] .project-stage {
+      min-height: 516px;
+    }
+    .project-slide[data-slot='active'],
+    .project-slide[data-slot='active'].is-flipped,
+    .project-slide[data-slot='active']:has(
+        .inplace-scene[data-flipped='true']
+      ) {
+      left: 5%;
+      width: 90%;
+      top: 0;
+      opacity: 1;
+      z-index: 3;
+    }
+    .project-slide[data-slot='prev'] {
+      left: -82%;
+      width: 82%;
+      top: 14px;
+      opacity: 0.35;
+    }
+    .project-slide[data-slot='next'] {
+      left: 100%;
+      width: 82%;
+      top: 14px;
+      opacity: 0.35;
+    }
+    .project-slide[data-slot='enter-left'] {
+      left: -98%;
+      width: 78%;
+      top: 18px;
+    }
+    .project-slide[data-slot='enter-right'] {
+      left: 118%;
+      width: 78%;
+      top: 18px;
+    }
+    .project-slide[data-slot='active'] .inplace-scene {
+      height: 288px;
+    }
+    .project-slide[data-slot='active'] .inplace-scene[data-flipped='true'] {
+      height: 496px;
+    }
+    .project-nav {
+      position: absolute;
+      top: 148px;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+    }
+    .project-nav:hover {
+      transform: translateY(-50%) scale(1.05);
+    }
+    .project-nav:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+    .project-nav--prev {
+      left: -6px;
+    }
+    .project-nav--next {
+      right: -6px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .project-stage,
+    .project-slide,
+    .project-dot,
     .inplace-scene,
     .inplace-inner,
     .stack-glow-chip,
     .stack-glow-chevron,
     .stack-popover-wrap {
-      transition: none;
+      transition: none !important;
     }
-
     .stack-glow-chip {
       animation: none;
     }
@@ -386,45 +776,256 @@ const {
 </style>
 
 <script>
-  class ProjectShowcase extends HTMLElement {
-    connectedCallback() {
-      const cards = [
-        ...this.querySelectorAll<HTMLElement>('[data-inplace-card]'),
-      ]
+  import { getCertificateSlot } from './lib.ts'
 
-      for (const card of cards) {
+  class ProjectSlider extends HTMLElement {
+    private activeIndex = 0
+    private total = 0
+    private slides: HTMLElement[] = []
+    private dots: HTMLButtonElement[] = []
+    private counterEl: HTMLElement | null = null
+    private touchStartX = 0
+    private touchStartY = 0
+    private trackingTouch = false
+
+    connectedCallback() {
+      if (this.dataset.bound === '1') return
+      this.slides = [...this.querySelectorAll<HTMLElement>('[data-proj-slide]')]
+      this.dots = [
+        ...this.querySelectorAll<HTMLButtonElement>('[data-proj-dot]'),
+      ]
+      this.counterEl = this.querySelector<HTMLElement>('[data-proj-counter]')
+      this.total = this.slides.length
+      if (this.total === 0) return
+
+      this.dataset.bound = '1'
+      const rawInitial = Number(this.dataset.initialIndex)
+      this.activeIndex = Number.isFinite(rawInitial)
+        ? ((rawInitial % this.total) + this.total) % this.total
+        : 0
+
+      // Wire 3D flip behavior for each card
+      for (const slide of this.slides) {
+        const card = slide.querySelector<HTMLElement>('[data-inplace-card]')
+        if (!card) continue
         const openBtn =
           card.querySelector<HTMLButtonElement>('[data-inplace-open]')
         const closeBtn =
           card.querySelector<HTMLButtonElement>('[data-inplace-close]')
-        const frontFace = card.querySelector<HTMLElement>('[data-front-face]')
-        const backFace = card.querySelector<HTMLElement>('[data-back-face]')
 
-        const setFlipped = (flipped: boolean) => {
-          card.dataset.flipped = String(flipped)
-          openBtn?.setAttribute('aria-expanded', String(flipped))
-          frontFace?.setAttribute('aria-hidden', String(flipped))
-          backFace?.setAttribute('aria-hidden', String(!flipped))
-          if (flipped) {
-            closeBtn?.focus({ preventScroll: true })
-          } else {
-            openBtn?.focus({ preventScroll: true })
-          }
-        }
-
-        openBtn?.addEventListener('click', () => setFlipped(true))
-        closeBtn?.addEventListener('click', () => setFlipped(false))
+        openBtn?.addEventListener('click', () => {
+          if (slide.dataset.slot !== 'active') return
+          this.setFlipped(card, true, true)
+        })
+        closeBtn?.addEventListener('click', () => {
+          this.setFlipped(card, false, true)
+        })
         card.addEventListener('keydown', (event) => {
           if (event.key === 'Escape' && card.dataset.flipped === 'true') {
             event.stopPropagation()
-            setFlipped(false)
+            this.setFlipped(card, false, true)
           }
         })
       }
+
+      if (this.total <= 1) return
+
+      const prevBtn = this.querySelector<HTMLButtonElement>('[data-proj-prev]')
+      const nextBtn = this.querySelector<HTMLButtonElement>('[data-proj-next]')
+
+      prevBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex - 1, -1),
+      )
+      nextBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex + 1, 1),
+      )
+
+      // Clicking a side card brings it into the center instead of flipping it.
+      this.slides.forEach((slide) => {
+        slide.addEventListener(
+          'click',
+          (event) => {
+            const slot = slide.dataset.slot
+            if (slot === 'prev') {
+              event.preventDefault()
+              event.stopPropagation()
+              this.goTo(this.activeIndex - 1, -1)
+            } else if (slot === 'next') {
+              event.preventDefault()
+              event.stopPropagation()
+              this.goTo(this.activeIndex + 1, 1)
+            }
+          },
+          true,
+        )
+      })
+
+      this.dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          if (i === this.activeIndex) return
+          const forward = (i - this.activeIndex + this.total) % this.total
+          const backward = (this.activeIndex - i + this.total) % this.total
+          this.goTo(i, forward <= backward ? 1 : -1)
+        })
+      })
+
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          this.goTo(this.activeIndex - 1, -1)
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          this.goTo(this.activeIndex + 1, 1)
+        }
+      })
+
+      this.addEventListener(
+        'touchstart',
+        (event) => {
+          if (event.touches.length !== 1) return
+          this.touchStartX = event.touches[0].clientX
+          this.touchStartY = event.touches[0].clientY
+          this.trackingTouch = true
+        },
+        { passive: true },
+      )
+
+      this.addEventListener(
+        'touchend',
+        (event) => {
+          if (!this.trackingTouch || event.changedTouches.length === 0) return
+          this.trackingTouch = false
+          const dx = event.changedTouches[0].clientX - this.touchStartX
+          const dy = event.changedTouches[0].clientY - this.touchStartY
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) {
+              this.goTo(this.activeIndex + 1, 1)
+            } else {
+              this.goTo(this.activeIndex - 1, -1)
+            }
+          }
+        },
+        { passive: true },
+      )
+    }
+
+    private setFlipped(
+      card: HTMLElement,
+      flipped: boolean,
+      moveFocus: boolean,
+    ) {
+      const slide = card.closest<HTMLElement>('[data-proj-slide]')
+      const openBtn =
+        card.querySelector<HTMLButtonElement>('[data-inplace-open]')
+      const closeBtn =
+        card.querySelector<HTMLButtonElement>('[data-inplace-close]')
+      const frontFace = card.querySelector<HTMLElement>('[data-front-face]')
+      const backFace = card.querySelector<HTMLElement>('[data-back-face]')
+
+      card.dataset.flipped = String(flipped)
+      slide?.classList.toggle('is-flipped', flipped)
+      openBtn?.setAttribute('aria-expanded', String(flipped))
+      frontFace?.setAttribute('aria-hidden', String(flipped))
+      backFace?.setAttribute('aria-hidden', String(!flipped))
+
+      const anyFlipped = this.slides.some((s) =>
+        s.classList.contains('is-flipped'),
+      )
+      this.dataset.hasFlipped = String(anyFlipped)
+
+      if (moveFocus) {
+        if (flipped) {
+          closeBtn?.focus({ preventScroll: true })
+        } else {
+          openBtn?.focus({ preventScroll: true })
+        }
+      }
+    }
+
+    private closeAllFlipped() {
+      for (const slide of this.slides) {
+        const card = slide.querySelector<HTMLElement>('[data-inplace-card]')
+        if (card && card.dataset.flipped === 'true') {
+          this.setFlipped(card, false, false)
+        }
+      }
+    }
+
+    private goTo(nextIndex: number, direction?: 1 | -1) {
+      const next = ((nextIndex % this.total) + this.total) % this.total
+      if (next === this.activeIndex) return
+
+      this.closeAllFlipped()
+
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+
+      const nextSlots = this.slides.map((_, i) =>
+        getCertificateSlot(i, next, this.total),
+      )
+
+      if (!reducedMotion && direction) {
+        const staging: HTMLElement[] = []
+
+        this.slides.forEach((slide, i) => {
+          const prevSlot = slide.dataset.slot
+          const nextSlot = nextSlots[i]
+          if (
+            direction === 1 &&
+            nextSlot === 'next' &&
+            (prevSlot === 'prev' || prevSlot === 'hidden')
+          ) {
+            slide.classList.add('is-instant')
+            slide.dataset.slot = 'enter-right'
+            staging.push(slide)
+          } else if (
+            direction === -1 &&
+            nextSlot === 'prev' &&
+            (prevSlot === 'next' || prevSlot === 'hidden')
+          ) {
+            slide.classList.add('is-instant')
+            slide.dataset.slot = 'enter-left'
+            staging.push(slide)
+          }
+        })
+
+        if (staging.length > 0) {
+          void this.offsetWidth
+          staging.forEach((slide) => slide.classList.remove('is-instant'))
+        }
+      }
+
+      this.slides.forEach((slide, i) => {
+        const slot = nextSlots[i]
+        const isHidden = slot === 'hidden'
+        slide.dataset.slot = slot
+        slide.setAttribute('aria-hidden', String(isHidden))
+        const openBtn =
+          slide.querySelector<HTMLButtonElement>('[data-inplace-open]')
+        if (openBtn) {
+          openBtn.setAttribute('tabindex', isHidden ? '-1' : '0')
+          if (slot !== 'active' && document.activeElement === openBtn) {
+            openBtn.blur()
+          }
+        }
+      })
+
+      this.dots.forEach((dot, i) => {
+        const isActive = i === next
+        dot.setAttribute('aria-pressed', String(isActive))
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false')
+      })
+
+      if (this.counterEl) {
+        this.counterEl.textContent = `${String(next + 1).padStart(2, '0')} / ${String(this.total).padStart(2, '0')}`
+      }
+
+      this.activeIndex = next
     }
   }
 
-  if (!customElements.get('project-showcase')) {
-    customElements.define('project-showcase', ProjectShowcase)
+  if (!customElements.get('project-slider')) {
+    customElements.define('project-slider', ProjectSlider)
   }
 </script>

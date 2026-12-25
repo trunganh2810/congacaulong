@@ -1,0 +1,637 @@
+---
+import { withBase } from '@terrazzo/ui'
+import BentoTile from './BentoTile.astro'
+import type { Highlight } from '../types.ts'
+
+interface Props {
+  highlights: Highlight[]
+  href?: string
+  title?: string
+  action?: string
+  caption?: string
+  class?: string
+}
+
+const {
+  highlights,
+  href = '/work/#selected-systems-heading',
+  title = 'Selected highlights',
+  action = 'View details',
+  caption = 'Selected engineering impact',
+  class: className,
+} = Astro.props
+
+const canSlide = highlights.length > 1
+const initialCounter =
+  highlights.length > 0
+    ? `01 / ${String(highlights.length).padStart(2, '0')}`
+    : ''
+---
+
+<BentoTile
+  tile="highlights"
+  as="section"
+  class={[
+    'highlights-tile order-3 col-span-1 sm:col-span-2 lg:col-span-12',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')}
+  delay={80}
+  label={title}
+>
+  <div class="highlights-copy">
+    <div class="highlights-header">
+      <h2 class="bento-wake bento-wake-title">{title}</h2>
+      <a
+        href={withBase(href)}
+        class="bento-arrow text-muted-foreground hover:text-primary focus-visible:ring-ring rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+      >
+        {action}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    {highlights.length > 0 && (
+      <highlights-slider
+        class="highlights-slider"
+        data-total={highlights.length}
+      >
+        <div class="highlights-slider-row">
+          {canSlide && (
+            <button
+              type="button"
+              class="highlights-nav highlights-nav--prev"
+              data-hl-prev
+              aria-label="Previous highlight"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          )}
+
+          <div
+            class="highlights-viewport"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={title}
+          >
+            <div class="highlights-stage">
+              {highlights.map((item, i) => {
+                const isActive = i === 0
+                return (
+                  <div
+                    class="highlight-slide"
+                    data-hl-slide={i}
+                    data-slot={isActive ? 'active' : 'hidden'}
+                    aria-hidden={isActive ? 'false' : 'true'}
+                  >
+                    <a
+                      href={withBase(`/work/#highlight-${i + 1}`)}
+                      class="highlight-card group/item focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none"
+                      tabindex={isActive ? 0 : -1}
+                      data-hl-focusable
+                    >
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.06em] uppercase">
+                          {String(i + 1).padStart(2, '0')} · {item.context}
+                        </span>
+                        {item.impact && (
+                          <span class="border-primary/25 bg-primary/8 text-primary inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium whitespace-nowrap">
+                            {item.impact}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 class="text-foreground group-hover/item:text-primary mt-3 text-lg leading-snug font-semibold tracking-tight transition-colors sm:text-xl">
+                        {item.title}
+                      </h3>
+
+                      <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+                        {item.summary ?? item.result}
+                      </p>
+
+                      <span class="highlight-cue text-muted-foreground group-hover/item:text-primary mt-4 inline-flex items-center gap-1.5 font-mono text-xs transition-colors">
+                        Read case study
+                        <span
+                          aria-hidden="true"
+                          class="transition-transform duration-200 group-hover/item:translate-x-0.5"
+                        >
+                          →
+                        </span>
+                      </span>
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {canSlide && (
+            <button
+              type="button"
+              class="highlights-nav highlights-nav--next"
+              data-hl-next
+              aria-label="Next highlight"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {canSlide && (
+          <div
+            class="highlights-dots"
+            role="group"
+            aria-label="Choose highlight"
+          >
+            {highlights.map((item, i) => {
+              const isActive = i === 0
+              return (
+                <button
+                  type="button"
+                  class="highlights-dot"
+                  data-hl-dot={i}
+                  aria-label={`Show ${item.title}`}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  aria-current={isActive ? 'true' : 'false'}
+                />
+              )
+            })}
+          </div>
+        )}
+      </highlights-slider>
+    )}
+
+    {(caption || initialCounter) && (
+      <span
+        class="highlights-footer bento-wake bento-wake-x"
+        style="--wake-delay: 100ms"
+      >
+        {caption && <span>{caption}</span>}
+        {initialCounter && (
+          <span class="highlights-counter" data-hl-counter-display>
+            {initialCounter}
+          </span>
+        )}
+      </span>
+    )}
+  </div>
+</BentoTile>
+
+<script>
+  class HighlightsSlider extends HTMLElement {
+    private activeIndex = 0
+    private total = 0
+    private slides: HTMLElement[] = []
+    private dots: HTMLButtonElement[] = []
+    private counterEl: HTMLElement | null = null
+    private touchStartX = 0
+    private touchStartY = 0
+    private trackingTouch = false
+
+    connectedCallback() {
+      if (this.dataset.bound === '1') return
+      this.slides = [...this.querySelectorAll<HTMLElement>('[data-hl-slide]')]
+      this.dots = [...this.querySelectorAll<HTMLButtonElement>('[data-hl-dot]')]
+      this.counterEl =
+        this.closest('.highlights-copy')?.querySelector<HTMLElement>(
+          '[data-hl-counter-display]',
+        ) ?? null
+      this.total = this.slides.length
+      if (this.total === 0) return
+
+      this.dataset.bound = '1'
+      if (this.total <= 1) return
+
+      const prevBtn = this.querySelector<HTMLButtonElement>('[data-hl-prev]')
+      const nextBtn = this.querySelector<HTMLButtonElement>('[data-hl-next]')
+
+      prevBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex - 1, -1),
+      )
+      nextBtn?.addEventListener('click', () =>
+        this.goTo(this.activeIndex + 1, 1),
+      )
+
+      this.dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          if (i === this.activeIndex) return
+          const forward = (i - this.activeIndex + this.total) % this.total
+          const backward = (this.activeIndex - i + this.total) % this.total
+          this.goTo(i, forward <= backward ? 1 : -1)
+        })
+      })
+
+      this.slides.forEach((slide) => {
+        slide.addEventListener('transitionend', (event) => {
+          if (event.propertyName !== 'opacity') return
+          if (
+            slide.dataset.slot === 'exit-left' ||
+            slide.dataset.slot === 'exit-right'
+          ) {
+            slide.classList.add('is-instant')
+            slide.dataset.slot = 'hidden'
+            void slide.offsetWidth
+            slide.classList.remove('is-instant')
+          }
+        })
+      })
+
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          this.goTo(this.activeIndex - 1, -1)
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          this.goTo(this.activeIndex + 1, 1)
+        }
+      })
+
+      this.addEventListener(
+        'touchstart',
+        (event) => {
+          if (event.touches.length !== 1) return
+          this.touchStartX = event.touches[0].clientX
+          this.touchStartY = event.touches[0].clientY
+          this.trackingTouch = true
+        },
+        { passive: true },
+      )
+
+      this.addEventListener(
+        'touchend',
+        (event) => {
+          if (!this.trackingTouch || event.changedTouches.length === 0) return
+          this.trackingTouch = false
+          const dx = event.changedTouches[0].clientX - this.touchStartX
+          const dy = event.changedTouches[0].clientY - this.touchStartY
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) {
+              this.goTo(this.activeIndex + 1, 1)
+            } else {
+              this.goTo(this.activeIndex - 1, -1)
+            }
+          }
+        },
+        { passive: true },
+      )
+    }
+
+    private goTo(nextIndex: number, direction: 1 | -1) {
+      const next = ((nextIndex % this.total) + this.total) % this.total
+      if (next === this.activeIndex) return
+
+      const prevSlide = this.slides[this.activeIndex]
+      const nextSlide = this.slides[next]
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+
+      // Reset any stale non-active slides immediately.
+      this.slides.forEach((slide, i) => {
+        if (i !== this.activeIndex && i !== next) {
+          slide.classList.add('is-instant')
+          slide.dataset.slot = 'hidden'
+          slide.setAttribute('aria-hidden', 'true')
+          const focusable = slide.querySelector<HTMLElement>(
+            '[data-hl-focusable]',
+          )
+          if (focusable) focusable.setAttribute('tabindex', '-1')
+        }
+      })
+
+      if (!reducedMotion) {
+        nextSlide.classList.add('is-instant')
+        nextSlide.dataset.slot = direction === 1 ? 'enter-right' : 'enter-left'
+        void this.offsetWidth
+        nextSlide.classList.remove('is-instant')
+        prevSlide.classList.remove('is-instant')
+        prevSlide.dataset.slot = direction === 1 ? 'exit-left' : 'exit-right'
+      } else {
+        prevSlide.dataset.slot = 'hidden'
+      }
+
+      nextSlide.dataset.slot = 'active'
+      prevSlide.setAttribute('aria-hidden', 'true')
+      nextSlide.setAttribute('aria-hidden', 'false')
+
+      const prevFocusable = prevSlide.querySelector<HTMLElement>(
+        '[data-hl-focusable]',
+      )
+      if (prevFocusable) {
+        prevFocusable.setAttribute('tabindex', '-1')
+        if (document.activeElement === prevFocusable) prevFocusable.blur()
+      }
+
+      const nextFocusable = nextSlide.querySelector<HTMLElement>(
+        '[data-hl-focusable]',
+      )
+      if (nextFocusable) {
+        nextFocusable.setAttribute('tabindex', '0')
+      }
+
+      this.dots.forEach((dot, i) => {
+        const isActive = i === next
+        dot.setAttribute('aria-pressed', String(isActive))
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false')
+      })
+
+      if (this.counterEl) {
+        this.counterEl.textContent = `${String(next + 1).padStart(2, '0')} / ${String(this.total).padStart(2, '0')}`
+      }
+
+      this.activeIndex = next
+    }
+  }
+
+  if (!customElements.get('highlights-slider')) {
+    customElements.define('highlights-slider', HighlightsSlider)
+  }
+</script>
+
+<style>
+  :global(.highlights-tile) {
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+  }
+  .highlights-copy {
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    min-height: 100%;
+  }
+  .highlights-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  h2 {
+    font-size: clamp(30px, 3.5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.06em;
+    margin: 0 0 12px;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  :global(.highlights-tile:hover) .bento-wake-title {
+    color: inherit;
+    letter-spacing: -0.07em;
+  }
+
+  /* —— Slider shell —— */
+  .highlights-slider {
+    display: block;
+    margin-top: 8px;
+  }
+  .highlights-slider-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .highlights-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding-block: 6px 10px;
+  }
+  .highlights-stage {
+    display: grid;
+    grid-template-areas: 'stack';
+    width: 100%;
+  }
+  .highlight-slide {
+    grid-area: stack;
+    transition:
+      opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .highlight-slide.is-instant {
+    transition: none !important;
+  }
+  .highlight-slide[data-slot='active'] {
+    opacity: 1;
+    transform: none;
+    z-index: 2;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .highlight-slide[data-slot='hidden'] {
+    opacity: 0;
+    transform: none;
+    z-index: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .highlight-slide[data-slot='enter-right'] {
+    opacity: 0;
+    transform: translateX(36px);
+    z-index: 2;
+    visibility: visible;
+    pointer-events: none;
+  }
+  .highlight-slide[data-slot='enter-left'] {
+    opacity: 0;
+    transform: translateX(-36px);
+    z-index: 2;
+    visibility: visible;
+    pointer-events: none;
+  }
+  .highlight-slide[data-slot='exit-left'] {
+    opacity: 0;
+    transform: translateX(-36px);
+    z-index: 1;
+    visibility: visible;
+    pointer-events: none;
+  }
+  .highlight-slide[data-slot='exit-right'] {
+    opacity: 0;
+    transform: translateX(36px);
+    z-index: 1;
+    visibility: visible;
+    pointer-events: none;
+  }
+
+  .highlight-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px 24px;
+    border-radius: 0.75rem;
+    border: 1px solid hsl(var(--primary) / 0.35);
+    background: linear-gradient(
+      180deg,
+      hsl(var(--primary) / 0.06),
+      hsl(var(--card)) 60%
+    );
+    box-shadow: 0 12px 28px -20px hsl(var(--foreground) / 0.25);
+    text-decoration: none;
+    transition:
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+  .highlight-card:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    box-shadow: 0 16px 34px -20px hsl(var(--primary) / 0.32);
+  }
+  .highlight-cue {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+
+  /* —— Arrows —— */
+  .highlights-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: 0 4px 14px -8px hsl(var(--foreground) / 0.25);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .highlights-nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .highlights-nav:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    transform: scale(1.05);
+  }
+  .highlights-nav:active {
+    transform: scale(0.96);
+  }
+  .highlights-nav:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* —— Pagination dots —— */
+  .highlights-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .highlights-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: hsl(var(--border));
+    cursor: pointer;
+    transition:
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.25s ease;
+  }
+  .highlights-dot:hover {
+    background: hsl(var(--muted-foreground) / 0.65);
+  }
+  .highlights-dot[aria-pressed='true'] {
+    width: 22px;
+    background: hsl(var(--primary));
+  }
+  .highlights-dot:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* —— Footer —— */
+  .highlights-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 0.8125rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .highlights-counter {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 700px) {
+    .highlights-copy {
+      padding: 24px 20px;
+    }
+    .highlights-footer {
+      margin-top: 14px;
+    }
+  }
+  @media (max-width: 639px) {
+    .highlights-slider-row {
+      gap: 0;
+    }
+    .highlight-card {
+      padding: 18px 20px;
+    }
+    .highlights-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+    }
+    .highlights-nav:hover {
+      transform: translateY(-50%) scale(1.05);
+    }
+    .highlights-nav:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+    .highlights-nav--prev {
+      left: -10px;
+    }
+    .highlights-nav--next {
+      right: -10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .highlight-slide,
+    .highlights-dot {
+      transition: none !important;
+    }
+  }
+</style>

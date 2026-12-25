@@ -59,6 +59,8 @@ test('home data matches shared icons, brands, and work companies', () => {
     assert.ok(interest.icon in icons, `Missing icon ${interest.icon}`)
   }
   assert.equal(FEATURED.certificates.length, 3)
+  assert.equal(FEATURED.certificates[1].shortName, 'AWS Solutions Architect')
+  assert.equal(FEATURED.certificates[1].featured, true)
   assert.deepEqual(
     WORK_COMPANIES.map((c) => c.title),
     ROLES.map((r) => r.company),
@@ -100,6 +102,8 @@ test('work data defines valid roles, projects, and highlights', () => {
   assert.equal(HIGHLIGHTS.length, 2)
   for (const h of HIGHLIGHTS) {
     assert.ok(h.problem.length > 0 && h.approach.length > 0 && h.result.length > 0)
+    assert.ok(h.impact && h.impact.length > 0)
+    assert.ok(h.summary && h.summary.length > 0)
   }
 })
 
