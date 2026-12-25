@@ -1,0 +1,129 @@
+---
+import {
+  isGiscusConfigured,
+  type BlogLang,
+  type GiscusConfig,
+} from './lib.ts'
+
+interface Props {
+  config?: Partial<GiscusConfig>
+  /** Shared discussion term (e.g. translationKey so EN & VI share one thread). */
+  term: string
+  lang?: BlogLang
+}
+
+const { config, term, lang = 'en' } = Astro.props
+const configured = isGiscusConfigured(config)
+const showDevNotice = !configured && Boolean(import.meta.env?.DEV)
+const heading = lang === 'vi' ? 'Bình luận' : 'Comments'
+const subtitle =
+  lang === 'vi'
+    ? 'Tham gia thảo luận bằng tài khoản GitHub của bạn.'
+    : 'Join the discussion with your GitHub account.'
+const repoLabel = config?.repo?.trim() || 'your GitHub repository'
+---
+
+{(configured || showDevNotice) && (
+  <section
+    class="border-border/70 mt-14 border-t pt-10"
+    aria-labelledby="comments-heading"
+  >
+    <h2 id="comments-heading" class="text-xl font-semibold tracking-tight">
+      {heading}
+    </h2>
+    <p class="text-muted-foreground mt-1 text-sm">{subtitle}</p>
+
+    {configured ? (
+      <giscus-comments
+        class="mt-6 block min-h-[120px]"
+        data-repo={config.repo}
+        data-repo-id={config.repoId}
+        data-category={config.category}
+        data-category-id={config.categoryId}
+        data-term={term}
+        data-lang={lang}
+        data-theme={config.theme ?? 'noborder_light'}
+        data-reactions-enabled={config.reactionsEnabled === false ? '0' : '1'}
+        data-input-position={config.inputPosition ?? 'top'}
+      />
+    ) : (
+      <div class="border-border bg-secondary/40 mt-6 rounded-xl border border-dashed p-5 text-sm leading-relaxed">
+        <p class="text-foreground font-medium">
+          Giscus chưa được kích hoạt (chỉ hiển thị ở môi trường dev).
+        </p>
+        <p class="text-muted-foreground mt-1.5">
+          Bật <strong>GitHub Discussions</strong> trên{' '}
+          <code class="bg-background rounded border px-1.5 py-0.5 font-mono text-xs">
+            {repoLabel}
+          </code>
+          , cài Giscus GitHub App, lấy{' '}
+          <code class="bg-background rounded border px-1.5 py-0.5 font-mono text-xs">
+            repoId
+          </code>{' '}
+          &amp;{' '}
+          <code class="bg-background rounded border px-1.5 py-0.5 font-mono text-xs">
+            categoryId
+          </code>{' '}
+          tại{' '}
+          <a
+            href="https://giscus.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary underline underline-offset-3"
+          >
+            giscus.app
+          </a>{' '}
+          rồi điền vào <code class="bg-background rounded border px-1.5 py-0.5 font-mono text-xs">GISCUS</code> trong{' '}
+          <code class="bg-background rounded border px-1.5 py-0.5 font-mono text-xs">
+            src/config.ts
+          </code>
+          .
+        </p>
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  class GiscusComments extends HTMLElement {
+    connectedCallback() {
+      const {
+        repo,
+        repoId,
+        category,
+        categoryId,
+        term,
+        lang = 'en',
+        theme = 'noborder_light',
+        reactionsEnabled = '1',
+        inputPosition = 'top',
+      } = this.dataset
+
+      if (!repo || !repoId || !category || !categoryId || !term) return
+
+      this.replaceChildren()
+      const script = document.createElement('script')
+      script.src = 'https://giscus.app/client.js'
+      script.async = true
+      script.crossOrigin = 'anonymous'
+      script.setAttribute('data-repo', repo)
+      script.setAttribute('data-repo-id', repoId)
+      script.setAttribute('data-category', category)
+      script.setAttribute('data-category-id', categoryId)
+      script.setAttribute('data-mapping', 'specific')
+      script.setAttribute('data-term', term)
+      script.setAttribute('data-strict', '1')
+      script.setAttribute('data-reactions-enabled', reactionsEnabled)
+      script.setAttribute('data-emit-metadata', '0')
+      script.setAttribute('data-input-position', inputPosition)
+      script.setAttribute('data-theme', theme)
+      script.setAttribute('data-lang', lang)
+      script.setAttribute('data-loading', 'lazy')
+      this.appendChild(script)
+    }
+  }
+
+  if (!customElements.get('giscus-comments')) {
+    customElements.define('giscus-comments', GiscusComments)
+  }
+</script>

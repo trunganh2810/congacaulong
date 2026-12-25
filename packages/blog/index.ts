@@ -1,4 +1,5 @@
 export { default as BlogExplorer } from './BlogExplorer.astro'
+export { default as GiscusComments } from './GiscusComments.astro'
 export { default as Mermaid } from './Mermaid.astro'
 export { default as SeriesNav } from './SeriesNav.astro'
 export { default as ShareMenu } from './ShareMenu.astro'

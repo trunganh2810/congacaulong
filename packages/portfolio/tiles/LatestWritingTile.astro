@@ -1,7 +1,7 @@
 ---
 import { withBase } from '@terrazzo/ui'
 import BentoTile from './BentoTile.astro'
-import type { WritingItem } from '../types.ts'
+import type { WritingItem, WritingLang, WritingVariant } from '../types.ts'
 
 interface Props {
   posts: WritingItem[]
@@ -16,6 +16,45 @@ const {
   title = 'Latest writing',
   action = 'All posts',
 } = Astro.props
+
+const serializedItems = posts.map((post) => {
+  const baseLang: WritingLang = post.lang ?? 'en'
+  const variants: Partial<Record<WritingLang, WritingVariant>> = {}
+
+  if (post.variants) {
+    for (const lang of ['en', 'vi'] as WritingLang[]) {
+      const variant = post.variants[lang]
+      if (!variant) continue
+      variants[lang] = {
+        ...variant,
+        href: withBase(variant.href),
+      }
+    }
+  }
+
+  if (!variants[baseLang]) {
+    variants[baseLang] = {
+      lang: baseLang,
+      title: post.title,
+      description: post.description,
+      href: withBase(post.href),
+      date: post.date,
+      readingTime: post.readingTime,
+    }
+  }
+
+  const defaultLang: WritingLang = variants.en ? 'en' : baseLang
+  return { variants, defaultLang }
+})
+
+const presentLangs = new Set<WritingLang>()
+let hasAnyBilingual = false
+for (const item of serializedItems) {
+  const keys = Object.keys(item.variants) as WritingLang[]
+  if (keys.length > 1) hasAnyBilingual = true
+  for (const k of keys) presentLangs.add(k)
+}
+const hasMultipleLangs = hasAnyBilingual || presentLangs.size > 1
 ---
 
 <BentoTile
@@ -25,58 +64,295 @@ const {
   delay={200}
   label={title}
 >
-  <div>
-    <h2 class="bento-wake bento-wake-title text-base font-semibold tracking-tight">
-      {title}
-    </h2>
+  <writing-tile class="flex flex-1 flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="bento-wake bento-wake-title text-base font-semibold tracking-tight">
+          {title}
+        </h2>
 
-    {posts.length === 0 ? (
-      <p class="text-muted-foreground mt-5 text-sm">
-        New articles coming soon.
-      </p>
-    ) : (
-      <ol class="writing-timeline mt-5">
-        {posts.map((post, i) => (
-          <li
-            class="writing-entry bento-wake bento-wake-x"
-            style={`--wake-delay: ${i * 50}ms`}
+        {hasMultipleLangs && (
+          <div
+            class="lang-switch"
+            role="group"
+            aria-label="Writing language"
           >
-            <div class="flex items-center justify-between gap-2">
-              <time class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide">
-                {post.date}
-              </time>
-              <span class="text-muted-foreground shrink-0 font-mono text-[0.65rem] leading-4 tracking-wide">
-                {post.readingTime}
-              </span>
-            </div>
-            <a
-              href={withBase(post.href)}
-              class="group/post focus-visible:ring-ring mt-1 block rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+            <button
+              type="button"
+              class="lang-btn"
+              data-lang-btn="en"
+              aria-pressed="true"
             >
-              <span class="text-foreground group-hover/post:text-primary block truncate text-sm font-medium tracking-tight transition-colors sm:text-base">
-                {post.title}
-              </span>
-              <span class="text-muted-foreground mt-0.5 line-clamp-1 block text-xs leading-relaxed">
-                {post.description}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    )}
-  </div>
+              EN
+            </button>
+            <button
+              type="button"
+              class="lang-btn"
+              data-lang-btn="vi"
+              aria-pressed="false"
+            >
+              VI
+            </button>
+          </div>
+        )}
+      </div>
 
-  <a
-    href={withBase(href)}
-    class="bento-arrow text-foreground hover:text-primary bento-wake bento-wake-x mt-5 self-start"
-    style="--wake-delay: 60ms"
-  >
-    {action}
-    <span aria-hidden="true">→</span>
-  </a>
+      {serializedItems.length === 0 ? (
+        <p class="text-muted-foreground mt-5 text-sm">
+          New articles coming soon.
+        </p>
+      ) : (
+        <ol class="writing-timeline mt-5">
+          {serializedItems.map((item, i) => {
+            const initial = item.variants[item.defaultLang]!
+            const hasBoth = Boolean(item.variants.en && item.variants.vi)
+            return (
+              <li
+                class="writing-entry bento-wake bento-wake-x"
+                style={`--wake-delay: ${i * 50}ms`}
+                data-writing-item={i}
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <time
+                    data-post-date
+                    class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide"
+                  >
+                    {initial.date}
+                  </time>
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <span
+                      data-post-reading
+                      class="text-muted-foreground font-mono text-[0.65rem] leading-4 tracking-wide"
+                    >
+                      {initial.readingTime}
+                    </span>
+                    <span
+                      class="writing-lang-badge"
+                      data-post-lang-badge
+                      data-kind={hasBoth ? 'bilingual' : 'single'}
+                      hidden={!hasBoth}
+                    >
+                      {hasBoth ? 'EN/VI' : ''}
+                    </span>
+                  </div>
+                </div>
+                <a
+                  href={initial.href}
+                  lang={initial.lang}
+                  data-post-link
+                  class="group/post focus-visible:ring-ring mt-1 block rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  <span
+                    data-post-title
+                    class="text-foreground group-hover/post:text-primary block truncate text-sm font-medium tracking-tight transition-colors sm:text-base"
+                  >
+                    {initial.title}
+                  </span>
+                  <span
+                    data-post-desc
+                    class="text-muted-foreground mt-0.5 line-clamp-1 block text-xs leading-relaxed"
+                  >
+                    {initial.description}
+                  </span>
+                </a>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </div>
+
+    <a
+      href={withBase(href)}
+      class="bento-arrow text-foreground hover:text-primary bento-wake bento-wake-x mt-5 self-start"
+      style="--wake-delay: 60ms"
+    >
+      {action}
+      <span aria-hidden="true">→</span>
+    </a>
+
+    {hasMultipleLangs && (
+      <script
+        type="application/json"
+        data-writing-data
+        set:html={JSON.stringify(serializedItems).replaceAll('<', '\\u003c')}
+      />
+    )}
+  </writing-tile>
 </BentoTile>
 
+<script>
+  import type { WritingLang, WritingVariant } from '../types.ts'
+
+  const STORAGE_KEY = 'congacaulong-writing-lang'
+
+  type SerializedItem = {
+    variants: Partial<Record<WritingLang, WritingVariant>>
+    defaultLang: WritingLang
+  }
+
+  class WritingTile extends HTMLElement {
+    connectedCallback() {
+      const dataEl = this.querySelector<HTMLScriptElement>('[data-writing-data]')
+      if (!dataEl) return
+
+      let items: SerializedItem[] = []
+      try {
+        items = JSON.parse(dataEl.textContent ?? '[]')
+      } catch {
+        return
+      }
+      if (items.length === 0) return
+
+      const buttons = this.querySelectorAll<HTMLButtonElement>('[data-lang-btn]')
+      const applyLang = (selected: WritingLang, persist = true) => {
+        for (const btn of buttons) {
+          btn.setAttribute(
+            'aria-pressed',
+            String(btn.dataset.langBtn === selected),
+          )
+        }
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEY, selected)
+          } catch {
+            // Ignore storage errors in private browsing.
+          }
+        }
+
+        items.forEach((item, index) => {
+          const row = this.querySelector<HTMLElement>(
+            `[data-writing-item="${index}"]`,
+          )
+          if (!row) return
+
+          const hasBoth = Boolean(item.variants.en && item.variants.vi)
+          const variant =
+            item.variants[selected] ?? item.variants[item.defaultLang]
+          if (!variant) return
+
+          const dateEl = row.querySelector<HTMLElement>('[data-post-date]')
+          const readingEl =
+            row.querySelector<HTMLElement>('[data-post-reading]')
+          const linkEl = row.querySelector<HTMLAnchorElement>('[data-post-link]')
+          const titleEl = row.querySelector<HTMLElement>('[data-post-title]')
+          const descEl = row.querySelector<HTMLElement>('[data-post-desc]')
+          const badgeEl = row.querySelector<HTMLElement>(
+            '[data-post-lang-badge]',
+          )
+
+          if (dateEl) dateEl.textContent = variant.date
+          if (readingEl) readingEl.textContent = variant.readingTime
+          if (linkEl) {
+            linkEl.href = variant.href
+            linkEl.lang = variant.lang
+          }
+          if (titleEl) titleEl.textContent = variant.title
+          if (descEl) descEl.textContent = variant.description
+
+          if (badgeEl) {
+            if (hasBoth) {
+              badgeEl.textContent = 'EN/VI'
+              badgeEl.dataset.kind = 'bilingual'
+              badgeEl.hidden = false
+            } else if (variant.lang !== selected) {
+              badgeEl.textContent =
+                variant.lang === 'en' ? 'EN only' : 'VI only'
+              badgeEl.dataset.kind = 'fallback'
+              badgeEl.hidden = false
+            } else {
+              badgeEl.textContent = ''
+              badgeEl.dataset.kind = 'single'
+              badgeEl.hidden = true
+            }
+          }
+        })
+      }
+
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.langBtn
+          if (next === 'en' || next === 'vi') {
+            applyLang(next)
+          }
+        })
+      }
+
+      let saved: WritingLang = 'en'
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY)
+        if (stored === 'vi' || stored === 'en') saved = stored
+      } catch {
+        // Ignore storage errors.
+      }
+      applyLang(saved, false)
+    }
+  }
+
+  if (!customElements.get('writing-tile')) {
+    customElements.define('writing-tile', WritingTile)
+  }
+</script>
+
 <style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary) / 0.65);
+  }
+  .lang-btn {
+    cursor: pointer;
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    color: hsl(var(--muted-foreground));
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .lang-btn:hover {
+    color: hsl(var(--foreground));
+  }
+  .lang-btn:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+  .lang-btn[aria-pressed='true'] {
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    box-shadow: 0 1px 3px hsl(var(--foreground) / 0.1);
+  }
+  .writing-lang-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .writing-lang-badge[data-kind='bilingual'] {
+    border: 1px solid hsl(var(--primary) / 0.28);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+  }
+  .writing-lang-badge[data-kind='fallback'] {
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary) / 0.65);
+    color: hsl(var(--muted-foreground));
+  }
   .writing-entry {
     position: relative;
     display: flex;

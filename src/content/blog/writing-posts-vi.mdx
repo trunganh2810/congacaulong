@@ -1,0 +1,51 @@
+---
+title: 'Viết bài: frontmatter, tags và bản nháp'
+description: 'Hướng dẫn thêm bài viết mới, ý nghĩa các trường frontmatter song ngữ EN/VI, cùng cách dùng tags và khối mã.'
+pubDate: 2026-10-12
+tags: ['guide', 'markdown']
+lang: vi
+translationKey: 'writing-posts'
+hidden: true
+---
+
+Bài viết là các file Markdown hoặc MDX đặt trong `src/content/blog/`. Tên file sẽ trở thành đường dẫn URL, ví dụ `writing-posts-vi.mdx` sẽ xuất bản tại `/blog/writing-posts-vi/`.
+
+## Frontmatter
+
+Mỗi bài viết bắt đầu bằng khối frontmatter như sau:
+
+```yaml
+---
+title: 'Tiêu đề bài viết'
+description: 'Một đến hai câu tóm tắt cho thẻ bài viết, RSS và ảnh chia sẻ.'
+pubDate: 2026-10-01
+updatedDate: 2026-10-05 # tùy chọn
+tags: ['aws', 'backend']
+lang: vi # 'en' hoặc 'vi', mặc định 'en'
+translationKey: 'my-first-post' # khóa dùng chung để ghép cặp EN/VI
+draft: false # true sẽ chỉ hiển thị khi chạy dev
+heroImage: '/images/cover.jpg' # tùy chọn
+---
+```
+
+Chỉ cần `title`, `description` và `pubDate` là bắt buộc. Khi bạn tạo 2 file EN và VI có cùng `translationKey`, ô **Latest writing** ở trang chủ sẽ tự động ghép chung thành 1 mục và trong trang đọc bài sẽ có nút chuyển nhanh giữa 2 ngôn ngữ.
+
+## Tags và bản nháp
+
+Mỗi tag tự động có trang riêng tại `/blog/tags/{tag}/`. Hãy đặt tag ngắn gọn và tái sử dụng giữa các bài để dễ gom nhóm.
+
+Đặt `draft: true` khi bài còn đang viết — nó chỉ xuất hiện khi chạy server dev, còn bản build production và RSS feed sẽ tự động bỏ qua.
+
+## Khối mã nguồn
+
+Các khối code được tô màu cú pháp ngay lúc build:
+
+```ts
+export function slugify(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+```

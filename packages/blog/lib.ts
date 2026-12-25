@@ -1,5 +1,7 @@
 import { withBase } from '../ui/url.ts'
 
+export type BlogLang = 'en' | 'vi'
+
 export type SeriesRef = {
   slug: string
   title: string
@@ -16,9 +18,18 @@ export type BlogPostSummary = {
   updatedDate?: string
   tags: string[]
   readingTime: number
+  lang?: BlogLang
+  translationKey?: string
   heroImage?: string
   heroAlt?: string
   series?: SeriesRef
+}
+
+export type BilingualWritingGroup = {
+  key: string
+  pubDate: string
+  variants: Partial<Record<BlogLang, BlogPostSummary>>
+  availableLangs: BlogLang[]
 }
 
 export type BlogSeries = {
@@ -68,9 +79,10 @@ export type FeaturedJournal = {
 const WORDS_PER_MINUTE = 200
 
 export function isListedPost(
-  entry: { data: { draft: boolean } },
+  entry: { data: { draft: boolean; hidden?: boolean } },
   isDev = Boolean(import.meta.env?.DEV),
 ): boolean {
+  if (entry.data.hidden) return false
   return isDev || !entry.data.draft
 }
 
@@ -115,6 +127,8 @@ export type BlogEntry = {
     pubDate: Date
     updatedDate?: Date
     tags: string[]
+    lang?: BlogLang
+    translationKey?: string
     heroImage?: string
     heroAlt?: string
     series?: SeriesRef
@@ -131,6 +145,8 @@ export function toBlogPostSummary(entry: BlogEntry): BlogPostSummary {
     updatedDate: entry.data.updatedDate?.toISOString(),
     tags: entry.data.tags,
     readingTime: getReadingTime(entry.body),
+    lang: entry.data.lang ?? 'en',
+    translationKey: entry.data.translationKey,
     heroImage: entry.data.heroImage,
     heroAlt: entry.data.heroAlt,
     series: entry.data.series,
@@ -167,12 +183,17 @@ function postHaystack(post: BlogPostSummary): string {
 
 export function filterPosts(
   posts: BlogPostSummary[],
-  options: { search?: string; tag?: string },
+  options: { search?: string; tag?: string; lang?: BlogLang | 'all' },
 ): BlogPostSummary[] {
   const search = options.search?.trim().toLowerCase() ?? ''
   const tagFilter = options.tag?.trim().toLowerCase()
+  const langFilter = options.lang
 
   return posts.filter((post) => {
+    if (langFilter === 'en' || langFilter === 'vi') {
+      if ((post.lang ?? 'en') !== langFilter) return false
+    }
+
     if (tagFilter) {
       const matchesTag = post.tags.some(
         (tag) =>
@@ -184,6 +205,63 @@ export function filterPosts(
     if (!search) return true
     return postHaystack(post).includes(search)
   })
+}
+
+export function getTranslationKey(
+  post: Pick<BlogPostSummary, 'id' | 'translationKey'>,
+): string {
+  return post.translationKey?.trim() || post.id
+}
+
+export function getTranslations(
+  post: BlogPostSummary,
+  allPosts: BlogPostSummary[],
+): Partial<Record<BlogLang, BlogPostSummary>> {
+  const result: Partial<Record<BlogLang, BlogPostSummary>> = {
+    [post.lang ?? 'en']: post,
+  }
+  const key = post.translationKey?.trim()
+  if (!key) return result
+
+  for (const candidate of allPosts) {
+    if (candidate.translationKey?.trim() !== key) continue
+    result[candidate.lang ?? 'en'] = candidate
+  }
+  return result
+}
+
+export function groupBilingualPosts(
+  posts: BlogPostSummary[],
+  limit?: number,
+): BilingualWritingGroup[] {
+  const sorted = sortPostsNewest(posts)
+  const groups = new Map<string, BilingualWritingGroup>()
+
+  for (const entry of sorted) {
+    const key = getTranslationKey(entry)
+    const lang: BlogLang = entry.lang ?? 'en'
+    let group = groups.get(key)
+    if (!group) {
+      group = {
+        key,
+        pubDate: entry.pubDate,
+        variants: {},
+        availableLangs: [],
+      }
+      groups.set(key, group)
+    }
+    if (!group.variants[lang]) {
+      group.variants[lang] = entry
+    }
+  }
+
+  const ordered = (['en', 'vi'] as BlogLang[])
+  const result = [...groups.values()].map((group) => ({
+    ...group,
+    availableLangs: ordered.filter((lang) => Boolean(group.variants[lang])),
+  }))
+
+  return limit !== undefined ? result.slice(0, limit) : result
 }
 
 function sortPostsNewest(posts: BlogPostSummary[]): BlogPostSummary[] {
@@ -444,8 +522,8 @@ export function buildSeriesLanes(posts: BlogPostSummary[]): BlogLane[] {
   return seriesLanes
 }
 
-export function formatPostDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
+export function formatPostDate(iso: string, lang: BlogLang = 'en'): string {
+  return new Date(iso).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -453,10 +531,35 @@ export function formatPostDate(iso: string): string {
   })
 }
 
-export function formatReadingTime(minutes: number): string {
-  return `${minutes} min read`
+export function formatReadingTime(
+  minutes: number,
+  lang: BlogLang = 'en',
+): string {
+  return lang === 'vi' ? `${minutes} phút đọc` : `${minutes} min read`
 }
 
 export function formatPartIndex(part: number, padTo = 2): string {
   return String(part).padStart(padTo, '0')
+}
+
+export type GiscusConfig = {
+  repo: string
+  repoId: string
+  category: string
+  categoryId: string
+  theme?: string
+  reactionsEnabled?: boolean
+  inputPosition?: 'top' | 'bottom'
+}
+
+export function isGiscusConfigured(
+  config?: Partial<GiscusConfig> | null,
+): config is GiscusConfig {
+  return Boolean(
+    config &&
+      config.repo?.trim() &&
+      config.repoId?.trim() &&
+      config.category?.trim() &&
+      config.categoryId?.trim(),
+  )
 }

@@ -5,9 +5,9 @@ import { withBase } from '@terrazzo/ui'
 import { SITE } from '../config.ts'
 
 export const GET: APIRoute = async ({ site }) => {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  )
+  const posts = (
+    await getCollection('blog', ({ data }) => !data.draft && !data.hidden)
+  ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 
   return rssResponse({
     title: SITE.title,

@@ -21,6 +21,7 @@ const { posts, initialTag, hideViewToggle = Boolean(initialTag) } = Astro.props
 
 const CHIP_LIMIT = 10
 const hasSeries = posts.some((post) => post.series)
+const hasMultipleLangs = new Set(posts.map((post) => post.lang ?? 'en')).size > 1
 const defaultView: BlogView = initialTag
   ? 'date'
   : hasSeries
@@ -45,6 +46,11 @@ const layouts = [
   { value: 'list', label: 'List', icon: 'list' },
   { value: 'grid', label: 'Grid', icon: 'layout-grid' },
   { value: 'compact', label: 'Compact', icon: 'rows' },
+] as const
+const langs = [
+  { value: 'all', label: 'All' },
+  { value: 'en', label: 'EN' },
+  { value: 'vi', label: 'VI' },
 ] as const
 ---
 
@@ -87,6 +93,20 @@ const layouts = [
               </button>
             ))}
           </div>
+          {hasMultipleLangs && (
+            <div role="group" aria-label="Filter by language" class={group}>
+              {langs.map(({ value, label }) => (
+                <button
+                  type="button"
+                  class={toggle}
+                  data-lang={value}
+                  aria-pressed={value === 'all'}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <label class="relative block">
@@ -159,7 +179,12 @@ const layouts = [
 </blog-explorer>
 
 <script>
-  import { buildSeriesCatalog, tagHref, type BlogPostSummary } from './lib.ts'
+  import {
+    buildSeriesCatalog,
+    tagHref,
+    type BlogLang,
+    type BlogPostSummary,
+  } from './lib.ts'
   import {
     buildLanes,
     renderLanes,
@@ -170,6 +195,7 @@ const layouts = [
 
   const VIEWS: BlogView[] = ['series', 'category', 'date']
   const LAYOUTS: BlogLayout[] = ['list', 'grid', 'compact']
+  const LANGS: Array<BlogLang | 'all'> = ['all', 'en', 'vi']
   const CHIP_LIMIT = 10
 
   class BlogExplorer extends HTMLElement {
@@ -201,6 +227,7 @@ const layouts = [
         layout: pick(params.get('layout'), LAYOUTS, 'list'),
         search: params.get('search') ?? '',
         tag: fixedTag ?? chipTag(params.get('tag')),
+        lang: pick(params.get('lang'), LANGS, 'all'),
       }
 
       const search = this.querySelector<HTMLInputElement>('[data-search]')
@@ -223,6 +250,11 @@ const layouts = [
           el.setAttribute(
             'aria-pressed',
             String(el.dataset.layout === state.layout),
+          )
+        for (const el of this.querySelectorAll<HTMLElement>('[data-lang]'))
+          el.setAttribute(
+            'aria-pressed',
+            String(el.dataset.lang === (state.lang ?? 'all')),
           )
         for (const el of this.querySelectorAll<HTMLElement>('[data-tag-chip]'))
           el.setAttribute(
@@ -250,6 +282,7 @@ const layouts = [
         if (!fixedView) set('view', state.view, defaultView)
         set('layout', state.layout, 'list')
         set('search', state.search.trim(), '')
+        set('lang', state.lang ?? 'all', 'all')
         if (!fixedTag) set('tag', state.tag ?? '', '')
         const qs = query.toString()
         history.replaceState(
@@ -262,9 +295,10 @@ const layouts = [
       this.addEventListener('click', (event) => {
         const target = (event.target as Element).closest<HTMLElement>('button')
         if (!target || !this.contains(target)) return
-        const { view, layout, tagChip } = target.dataset
+        const { view, layout, lang, tagChip } = target.dataset
         if (view) state.view = view as BlogView
         else if (layout) state.layout = layout as BlogLayout
+        else if (lang) state.lang = lang as BlogLang | 'all'
         else if (tagChip)
           state.tag = state.tag === tagChip ? undefined : tagChip
         else if (target.hasAttribute('data-clear')) state.tag = undefined
@@ -293,7 +327,8 @@ const layouts = [
         state.view !== defaultView ||
         state.layout !== 'list' ||
         state.search ||
-        state.tag !== fixedTag
+        state.tag !== fixedTag ||
+        (state.lang && state.lang !== 'all')
       )
         render()
     }

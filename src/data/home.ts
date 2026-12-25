@@ -1,4 +1,4 @@
-import type { InterestItem, SocialIconLink } from '@terrazzo/portfolio'
+import type { Featured, InterestItem, SocialIconLink } from '@terrazzo/portfolio'
 import { SITE } from '../config.ts'
 
 export const EXPERIENCE_SINCE = '2015-07-01'
@@ -28,11 +28,14 @@ export const IDENTITY = {
 export const FEATURED = {
   name: 'Certificate',
   certificates: [
+    // Change `status` to 'earned' (or remove it) when you pass each exam
+    // to enable the card on the homepage and include it automatically on /cv/.
     {
       name: 'AWS Certified Solutions Architect – Associate',
       shortName: 'AWS Solution Architect',
       level: 'Associate',
       image: '/certificates/aws-saa.png',
+      status: 'planned',
       // certificateImage: '/certificates/aws-saa-certificate.png',
     },
     {
@@ -40,6 +43,7 @@ export const FEATURED = {
       shortName: 'AWS Cloud Practitioner',
       level: 'Foundational',
       image: '/certificates/aws-cloud-practitioner.png',
+      status: 'planned',
       // certificateImage: '/certificates/aws-cloud-practitioner-certificate.png',
     },
     {
@@ -47,11 +51,12 @@ export const FEATURED = {
       shortName: 'AWS AI Practitioner',
       level: 'Foundational',
       image: '/certificates/aws-ai-practitioner.png',
+      status: 'planned',
       // certificateImage: '/certificates/aws-ai-practitioner-certificate.png',
     },
   ],
-  caption: 'Amazon Web Services · 3 Certifications',
-}
+  caption: 'Amazon Web Services',
+} satisfies Featured
 
 export const WORK_COMPANIES = [
   {
@@ -127,7 +132,7 @@ export const LIFE = {
     { label: 'Movies', icon: 'film' },
     { label: 'Coffee', icon: 'coffee' },
     { label: 'Travel', icon: 'compass' },
-    { label: 'Reading Books', icon: 'book' },
+    { label: 'Books', icon: 'book' },
     { label: 'Sports', icon: 'trophy' },
   ] satisfies InterestItem[],
   caption:

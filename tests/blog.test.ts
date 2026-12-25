@@ -15,6 +15,10 @@ import {
   getFeaturedJournal,
   getReadingTime,
   getSeriesForPost,
+  getTranslationKey,
+  getTranslations,
+  groupBilingualPosts,
+  isGiscusConfigured,
   isListedPost,
   seriesPartTitle,
   slugifyTag,
@@ -75,6 +79,9 @@ test('isListedPost respects draft flag and dev mode', () => {
   assert.equal(isListedPost({ data: { draft: false } }, false), true)
   assert.equal(isListedPost({ data: { draft: true } }, false), false)
   assert.equal(isListedPost({ data: { draft: true } }, true), true)
+  assert.equal(isListedPost({ data: { draft: false, hidden: true } }, false), false)
+  assert.equal(isListedPost({ data: { draft: false, hidden: true } }, true), false)
+  assert.equal(isListedPost({ data: { draft: true, hidden: true } }, true), false)
   // Default second argument reads import.meta.env?.DEV (undefined in Node -> false).
   assert.equal(isListedPost({ data: { draft: true } }), false)
   assert.equal(isListedPost({ data: { draft: false } }), true)
@@ -361,8 +368,107 @@ test('lane builders group and sort by label, date, and series', () => {
 test('formatPostDate, formatReadingTime, and formatPartIndex format consistently', () => {
   assert.equal(formatPostDate('2026-10-01T00:00:00.000Z'), 'Oct 1, 2026')
   assert.equal(formatReadingTime(4), '4 min read')
+  assert.equal(formatReadingTime(4, 'vi'), '4 phút đọc')
+  assert.match(formatPostDate('2026-10-01T00:00:00.000Z', 'vi'), /2026/)
   assert.equal(formatPartIndex(1), '01')
   assert.equal(formatPartIndex(12, 3), '012')
+})
+
+test('getTranslationKey, getTranslations, groupBilingualPosts, and lang filter handle EN/VI pairs', () => {
+  const bilingualPosts: BlogPostSummary[] = [
+    post('welcome', '2026-10-20T00:00:00.000Z', {
+      lang: 'en',
+      translationKey: 'welcome',
+      title: 'Welcome',
+    }),
+    post('welcome-vi', '2026-10-20T00:00:00.000Z', {
+      lang: 'vi',
+      translationKey: 'welcome',
+      title: 'Chào mừng',
+    }),
+    post('writing-en', '2026-10-12T00:00:00.000Z', {
+      lang: 'en',
+      translationKey: 'writing',
+      title: 'Writing',
+    }),
+    post('writing-vi', '2026-10-12T00:00:00.000Z', {
+      lang: 'vi',
+      translationKey: 'writing',
+      title: 'Viết bài',
+    }),
+    post('solo-en', '2026-09-28T00:00:00.000Z', {
+      title: 'Mermaid',
+    }),
+  ]
+
+  assert.equal(getTranslationKey(bilingualPosts[0]), 'welcome')
+  assert.equal(getTranslationKey(bilingualPosts[4]), 'solo-en')
+  assert.equal(
+    getTranslationKey({ id: 'fallback', translationKey: '   ' }),
+    'fallback',
+  )
+
+  const linked = getTranslations(bilingualPosts[0], bilingualPosts)
+  assert.equal(linked.en?.id, 'welcome')
+  assert.equal(linked.vi?.id, 'welcome-vi')
+
+  const unlinked = getTranslations(bilingualPosts[4], bilingualPosts)
+  assert.equal(unlinked.en?.id, 'solo-en')
+  assert.equal(unlinked.vi, undefined)
+
+  const grouped = groupBilingualPosts(bilingualPosts)
+  assert.equal(grouped.length, 3)
+  assert.deepEqual(
+    grouped.map((g) => [g.key, g.availableLangs]),
+    [
+      ['welcome', ['en', 'vi']],
+      ['writing', ['en', 'vi']],
+      ['solo-en', ['en']],
+    ],
+  )
+  assert.equal(groupBilingualPosts(bilingualPosts, 2).length, 2)
+
+  assert.deepEqual(
+    filterPosts(bilingualPosts, { lang: 'vi' }).map((p) => p.id),
+    ['welcome-vi', 'writing-vi'],
+  )
+  assert.deepEqual(
+    filterPosts(bilingualPosts, { lang: 'en' }).map((p) => p.id),
+    ['welcome', 'writing-en', 'solo-en'],
+  )
+  assert.equal(filterPosts(bilingualPosts, { lang: 'all' }).length, 5)
+})
+
+test('isGiscusConfigured validates required fields and rejects blanks', () => {
+  assert.equal(isGiscusConfigured(undefined), false)
+  assert.equal(isGiscusConfigured({}), false)
+  assert.equal(
+    isGiscusConfigured({
+      repo: 'owner/repo',
+      repoId: '',
+      category: 'General',
+      categoryId: 'DIC_123',
+    }),
+    false,
+  )
+  assert.equal(
+    isGiscusConfigured({
+      repo: 'owner/repo',
+      repoId: 'R_123',
+      category: 'General',
+      categoryId: '   ',
+    }),
+    false,
+  )
+  assert.equal(
+    isGiscusConfigured({
+      repo: 'owner/repo',
+      repoId: 'R_123',
+      category: 'General',
+      categoryId: 'DIC_123',
+    }),
+    true,
+  )
 })
 
 // --- rehype.ts ---

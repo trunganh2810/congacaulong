@@ -1,3 +1,5 @@
+import type { CertificateItem } from './types.ts'
+
 export type ContactKey = 'email' | 'phone' | 'linkedin' | 'github' | 'website'
 export type ContactValues = Record<ContactKey, string>
 export type ContactEnabled = Record<ContactKey, boolean>
@@ -144,6 +146,27 @@ export function applyContactFormSubmission(
   return { values, enabled }
 }
 
-export function formatCertificateTitle(name: string, level: string): string {
+export function formatCertificateTitle(name: string, level?: string): string {
   return level === 'Foundational' ? `${name} – Foundation` : name
+}
+
+export function getEarnedCertificates(
+  certificates: CertificateItem[],
+): CertificateItem[] {
+  return certificates.filter((cert) => cert.status !== 'planned')
+}
+
+export function formatCertificateSummary(
+  certificates: CertificateItem[],
+): string {
+  if (certificates.length === 0) return ''
+  const earned = getEarnedCertificates(certificates).length
+  const planned = certificates.length - earned
+  if (planned === 0) {
+    return `${earned} ${earned === 1 ? 'Certification' : 'Certifications'}`
+  }
+  if (earned === 0) {
+    return `${planned} Planned ${planned === 1 ? 'Certification' : 'Certifications'}`
+  }
+  return `${earned} Earned · ${planned} Planned`
 }

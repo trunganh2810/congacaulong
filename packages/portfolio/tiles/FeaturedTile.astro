@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@terrazzo/ui'
+import { formatCertificateSummary } from '../cv.ts'
 import BentoTile from './BentoTile.astro'
 import type { Featured } from '../types.ts'
 
@@ -14,6 +15,8 @@ const {
   href,
   external = false,
 } = Astro.props
+
+const certSummary = formatCertificateSummary(certificates)
 ---
 
 <BentoTile
@@ -32,6 +35,60 @@ const {
     {certificates.length > 0 && (
       <div class="certificate-grid">
         {certificates.map((cert, i) => {
+          if (cert.status === 'planned') {
+            return (
+              <div
+                class="certificate-flip certificate-flip--planned bento-wake bento-wake-up"
+                style={`--wake-delay: ${i * 60}ms`}
+                tabindex="0"
+                role="group"
+                aria-label={`${cert.name} — Planned, hover or focus for details`}
+              >
+                <div class="certificate-flip-inner">
+                  <div class="certificate-face certificate-face--front certificate-face--planned-flip">
+                    <span class="certificate-status">Planned</span>
+                    <span class="certificate-flip-hint" aria-hidden="true">
+                      ↻
+                    </span>
+                    <img
+                      src={withBase(cert.image)}
+                      alt={cert.name}
+                      title={cert.name}
+                      width="128"
+                      height="128"
+                      loading="lazy"
+                      decoding="async"
+                      class="certificate-badge"
+                    />
+                    <span class="certificate-name">
+                      {cert.shortName ?? cert.name}
+                    </span>
+                    {cert.level && (
+                      <span class="certificate-level">{cert.level}</span>
+                    )}
+                  </div>
+
+                  <div class="certificate-face certificate-face--back">
+                    <div class="certificate-placeholder">
+                      <span class="certificate-placeholder-eyebrow">
+                        Target Certification
+                      </span>
+                      <span class="certificate-placeholder-title">
+                        {cert.name}
+                      </span>
+                      {cert.level && (
+                        <span class="certificate-level">{cert.level}</span>
+                      )}
+                      <span class="certificate-placeholder-note">
+                        Planned · Not yet taken
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          }
+
           const inner = (
             <div class="certificate-flip-inner">
               <div class="certificate-face certificate-face--front">
@@ -124,12 +181,13 @@ const {
       </ul>
     )}
 
-    {caption && (
+    {(caption || certSummary) && (
       <span
         class="featured-role bento-wake bento-wake-x"
         style="--wake-delay: 100ms"
       >
-        {caption}
+        {caption && <span>{caption}</span>}
+        {certSummary && <span class="featured-summary">{certSummary}</span>}
       </span>
     )}
   </div>
@@ -276,6 +334,40 @@ const {
     font-size: 0.625rem;
     color: hsl(var(--muted-foreground));
   }
+  .certificate-face--planned-flip {
+    padding-top: 34px;
+    border-style: solid;
+    background: hsl(var(--secondary) / 0.28);
+  }
+  .certificate-flip--planned .certificate-badge {
+    filter: grayscale(75%);
+    opacity: 0.65;
+    transition:
+      filter 0.25s ease,
+      opacity 0.25s ease;
+  }
+  .certificate-flip--planned:hover .certificate-badge {
+    filter: grayscale(50%);
+    opacity: 0.8;
+  }
+  .certificate-status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--primary) / 0.3);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary));
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .certificate-badge {
     width: 112px;
     height: 112px;
@@ -312,12 +404,19 @@ const {
   }
   .featured-role {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px 12px;
     margin-top: auto;
     padding-top: 18px;
     font-size: 0.8125rem;
     color: hsl(var(--muted-foreground));
+  }
+  .featured-summary {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
   }
   @media (max-width: 700px) {
     .featured-copy {

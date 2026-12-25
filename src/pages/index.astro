@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content'
 import {
   formatPostDate,
   formatReadingTime,
+  groupBilingualPosts,
   isListedPost,
   toBlogPostSummary,
 } from '@terrazzo/blog'
@@ -30,14 +31,43 @@ import {
 const posts = (await getCollection('blog', isListedPost))
   .map(toBlogPostSummary)
   .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
-const latestPosts = posts.slice(0, 3).map((post) => ({
-  title: post.title,
-  description: post.description,
-  href: post.href,
-  date: formatPostDate(post.pubDate),
-  readingTime: formatReadingTime(post.readingTime),
-  tags: post.tags.slice(0, 2),
-}))
+const latestPosts = groupBilingualPosts(posts, 3).map((group) => {
+  const primary = group.variants.en ?? group.variants.vi!
+  const variants: Record<
+    string,
+    {
+      lang: 'en' | 'vi'
+      title: string
+      description: string
+      href: string
+      date: string
+      readingTime: string
+    }
+  > = {}
+  for (const lang of group.availableLangs) {
+    const entry = group.variants[lang]
+    if (!entry) continue
+    variants[lang] = {
+      lang,
+      title: entry.title,
+      description: entry.description,
+      href: entry.href,
+      date: formatPostDate(entry.pubDate, lang),
+      readingTime: formatReadingTime(entry.readingTime, lang),
+    }
+  }
+  const primaryLang = primary.lang ?? 'en'
+  return {
+    title: primary.title,
+    description: primary.description,
+    href: primary.href,
+    date: formatPostDate(primary.pubDate, primaryLang),
+    readingTime: formatReadingTime(primary.readingTime, primaryLang),
+    tags: primary.tags.slice(0, 2),
+    lang: primaryLang,
+    variants,
+  }
+})
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>

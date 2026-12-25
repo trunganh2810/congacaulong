@@ -2,6 +2,7 @@
 import { withBase } from '@terrazzo/ui'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 import {
+  GiscusComments,
   Mermaid,
   SeriesNav,
   ShareMenu,
@@ -11,13 +12,15 @@ import {
   formatReadingTime,
   getReadingTime,
   getSeriesForPost,
+  getTranslationKey,
+  getTranslations,
   isListedPost,
   tagHref,
   toBlogPostSummary,
 } from '@terrazzo/blog'
 import { blogPostingJsonLd, ogImageUrl } from '@terrazzo/seo'
 import PageLayout from './PageLayout.astro'
-import { PAGES, SITE } from '../config.ts'
+import { GISCUS, PAGES, SITE } from '../config.ts'
 
 interface Props {
   post: CollectionEntry<'blog'>
@@ -32,14 +35,17 @@ const url = new URL(withBase(`/blog/${post.id}/`), site).href
 const image = post.data.heroImage
   ? new URL(withBase(post.data.heroImage), site).href
   : ogImageUrl(site, `blog/${post.id}`)
+const allPosts = (await getCollection('blog', isListedPost)).map(
+  toBlogPostSummary,
+)
+const summary = toBlogPostSummary(post)
 const series = post.data.series
-  ? getSeriesForPost(
-      toBlogPostSummary(post),
-      buildSeriesCatalog(
-        (await getCollection('blog', isListedPost)).map(toBlogPostSummary),
-      ),
-    )
+  ? getSeriesForPost(summary, buildSeriesCatalog(allPosts))
   : undefined
+const currentLang = post.data.lang ?? 'en'
+const otherLang = currentLang === 'en' ? 'vi' : 'en'
+const translations = getTranslations(summary, allPosts)
+const altPost = translations[otherLang]
 const toc = headings
   .filter((heading) => heading.depth >= 2 && heading.depth <= 4)
   .map((heading) => ({
@@ -115,12 +121,22 @@ const longDate = (date: Date) =>
         {longDate(post.data.pubDate)}
       </time>
       <span aria-hidden="true">·</span>
-      <span>{formatReadingTime(getReadingTime(post.body))}</span>
+      <span>{formatReadingTime(getReadingTime(post.body), currentLang)}</span>
       {post.data.updatedDate && (
         <>
           <span aria-hidden="true">·</span>
           <span>Updated {longDate(post.data.updatedDate)}</span>
         </>
+      )}
+      {altPost && (
+        <a
+          href={altPost.href}
+          hreflang={otherLang}
+          class="border-primary/25 bg-primary/8 text-primary hover:bg-primary/14 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium transition-colors"
+        >
+          <span>{otherLang === 'vi' ? 'Tiếng Việt' : 'English'}</span>
+          <span aria-hidden="true">→</span>
+        </a>
       )}
     </div>
     {post.data.tags.length > 0 && (
@@ -150,6 +166,11 @@ const longDate = (date: Date) =>
   {series && (
     <SeriesNav series={series} currentId={post.id} placement="footer" />
   )}
+  <GiscusComments
+    config={GISCUS}
+    term={getTranslationKey(summary)}
+    lang={currentLang}
+  />
   {toc.length > 0 && (
     <div class="pointer-events-none fixed inset-y-0 right-3 z-40 hidden items-center sm:right-6 lg:flex xl:right-10">
       <div class="pointer-events-auto">

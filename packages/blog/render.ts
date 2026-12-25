@@ -15,6 +15,7 @@ import {
   seriesPartTitle,
   tagHref,
   type BlogLane,
+  type BlogLang,
   type BlogPostSummary,
   type BlogSeries,
 } from './lib.ts'
@@ -27,6 +28,7 @@ export type ExplorerState = {
   layout: BlogLayout
   search: string
   tag?: string
+  lang?: BlogLang | 'all'
 }
 
 const esc = (value: string) =>
@@ -37,9 +39,13 @@ const cx = (...parts: Array<string | false | undefined>) =>
 
 export function buildLanes(
   posts: BlogPostSummary[],
-  state: Pick<ExplorerState, 'view' | 'search' | 'tag'>,
+  state: Pick<ExplorerState, 'view' | 'search' | 'tag' | 'lang'>,
 ): BlogLane[] {
-  const filtered = filterPosts(posts, { search: state.search, tag: state.tag })
+  const filtered = filterPosts(posts, {
+    search: state.search,
+    tag: state.tag,
+    lang: state.lang,
+  })
   if (state.view === 'date') return buildDateLanes(filtered)
   if (state.view === 'series') return buildSeriesLanes(filtered)
   return buildLabelLanes(filtered)
@@ -59,11 +65,15 @@ const time = (iso: string, className = '') =>
 export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
   const href = esc(post.href)
   const title = esc(post.title)
+  const langBadge =
+    post.lang === 'vi'
+      ? '<span class="border-primary/25 bg-primary/8 text-primary inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium uppercase">VI</span>'
+      : ''
 
   if (layout === 'compact') {
     return `<article class="border-border/40 group hover:border-foreground/15 grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3 border-b py-2.5 transition-colors last:border-b-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
       ${time(post.pubDate, 'text-muted-foreground font-mono text-xs tabular-nums')}
-      <h3 class="text-sm font-medium tracking-tight"><a href="${href}" class="group-hover:text-primary transition-colors">${title}</a></h3>
+      <h3 class="flex min-w-0 items-center gap-2 text-sm font-medium tracking-tight"><a href="${href}" class="group-hover:text-primary truncate transition-colors">${title}</a>${langBadge}</h3>
     </article>`
   }
 
@@ -75,10 +85,11 @@ export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
         : ''
     return `<article class="border-border/60 group hover:border-foreground/18 border-b py-5 transition-colors last:border-b-0">
       <div class="text-muted-foreground mb-2 flex flex-wrap items-center gap-2 text-xs">
+        ${langBadge}
         ${tag ? `<a href="${esc(tagHref(tag))}" class="hover:text-primary font-medium tracking-wide uppercase">${esc(tag)}</a>` : ''}
         ${time(post.pubDate)}
         <span aria-hidden="true">·</span>
-        <span>${esc(formatReadingTime(post.readingTime))}</span>
+        <span>${esc(formatReadingTime(post.readingTime, post.lang))}</span>
         ${updated}
       </div>
       <h3 class="text-lg font-semibold tracking-tight"><a href="${href}" class="group-hover:text-primary transition-colors">${title}</a></h3>
@@ -95,12 +106,12 @@ export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
     .join('')
   return `<article class="bento-tile group flex h-full flex-col p-4">
     ${cover(post)}
-    <h3 class="text-base font-semibold tracking-tight"><a href="${href}" class="hover:text-primary transition-colors">${title}</a></h3>
+    <h3 class="flex items-start justify-between gap-2 text-base font-semibold tracking-tight"><a href="${href}" class="hover:text-primary transition-colors">${title}</a>${langBadge}</h3>
     <p class="text-muted-foreground mt-2 line-clamp-2 text-sm leading-relaxed">${esc(post.description)}</p>
     <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
       ${time(post.pubDate)}
       <span aria-hidden="true">·</span>
-      <span>${esc(formatReadingTime(post.readingTime))}</span>
+      <span>${esc(formatReadingTime(post.readingTime, post.lang))}</span>
     </div>
     ${tags ? `<div class="mt-3 flex flex-wrap gap-1.5">${tags}</div>` : ''}
   </article>`

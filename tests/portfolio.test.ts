@@ -8,8 +8,10 @@ import {
   emptyContactEnabled,
   emptyContactState,
   emptyContactValues,
+  formatCertificateSummary,
   formatCertificateTitle,
   formatDisplayUrl,
+  getEarnedCertificates,
   loadContactState,
   saveContactState,
   toSafeUrl,
@@ -356,5 +358,57 @@ test('formatCertificateTitle appends Foundation only for Foundational level', ()
   assert.equal(
     formatCertificateTitle('AWS Certified Solutions Architect – Associate', 'Associate'),
     'AWS Certified Solutions Architect – Associate',
+  )
+  assert.equal(
+    formatCertificateTitle('AWS Certified AI Practitioner'),
+    'AWS Certified AI Practitioner',
+  )
+})
+
+test('getEarnedCertificates filters out planned items and keeps earned/default items', () => {
+  const certs = [
+    { name: 'A', image: '/a.png', status: 'earned' as const },
+    { name: 'B', image: '/b.png', status: 'planned' as const },
+    { name: 'C', image: '/c.png' },
+  ]
+  assert.deepEqual(
+    getEarnedCertificates(certs).map((c) => c.name),
+    ['A', 'C'],
+  )
+})
+
+test('formatCertificateSummary formats empty, earned-only, planned-only, and mixed counts', () => {
+  assert.equal(formatCertificateSummary([]), '')
+  assert.equal(
+    formatCertificateSummary([{ name: 'A', image: '/a.png', status: 'earned' }]),
+    '1 Certification',
+  )
+  assert.equal(
+    formatCertificateSummary([
+      { name: 'A', image: '/a.png' },
+      { name: 'B', image: '/b.png', status: 'earned' },
+      { name: 'C', image: '/c.png' },
+    ]),
+    '3 Certifications',
+  )
+  assert.equal(
+    formatCertificateSummary([{ name: 'A', image: '/a.png', status: 'planned' }]),
+    '1 Planned Certification',
+  )
+  assert.equal(
+    formatCertificateSummary([
+      { name: 'A', image: '/a.png', status: 'planned' },
+      { name: 'B', image: '/b.png', status: 'planned' },
+      { name: 'C', image: '/c.png', status: 'planned' },
+    ]),
+    '3 Planned Certifications',
+  )
+  assert.equal(
+    formatCertificateSummary([
+      { name: 'A', image: '/a.png', status: 'earned' },
+      { name: 'B', image: '/b.png', status: 'planned' },
+      { name: 'C', image: '/c.png', status: 'planned' },
+    ]),
+    '1 Earned · 2 Planned',
   )
 })

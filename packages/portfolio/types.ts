@@ -25,6 +25,8 @@ export type Now = {
   updated: string
 }
 
+export type CertificateStatus = 'earned' | 'planned'
+
 export type CertificateItem = {
   name: string
   shortName?: string
@@ -33,6 +35,8 @@ export type CertificateItem = {
   /** Official provider certificate image shown on the back face on hover. */
   certificateImage?: string
   href?: string
+  /** Defaults to 'earned' when omitted. */
+  status?: CertificateStatus
 }
 
 export type Featured = {
@@ -153,6 +157,17 @@ export type ShelfItem = {
 
 export type LogEntry = { date: string; label: string; href?: string }
 
+export type WritingLang = 'en' | 'vi'
+
+export type WritingVariant = {
+  lang: WritingLang
+  title: string
+  description: string
+  href: string
+  date: string
+  readingTime: string
+}
+
 export type WritingItem = {
   title: string
   description: string
@@ -160,6 +175,8 @@ export type WritingItem = {
   date: string
   readingTime: string
   tags: string[]
+  lang?: WritingLang
+  variants?: Partial<Record<WritingLang, WritingVariant>>
 }
 
 export type EducationItem = {

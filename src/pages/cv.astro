@@ -1,6 +1,9 @@
 ---
 import { withBase } from '@terrazzo/ui'
-import { formatCertificateTitle } from '../../packages/portfolio/cv.ts'
+import {
+  formatCertificateTitle,
+  getEarnedCertificates,
+} from '../../packages/portfolio/cv.ts'
 import {
   flattenSkill,
   formatMonthYear,
@@ -36,8 +39,12 @@ const skillLines = [
   { label: 'Automation Testing', value: 'Robot' },
 ]
 
+const earnedCertificates = getEarnedCertificates(FEATURED.certificates ?? [])
+
 const sectionToggles = [
-  { key: 'certifications', label: 'Certifications' },
+  ...(earnedCertificates.length > 0
+    ? [{ key: 'certifications', label: 'Certifications' }]
+    : []),
   { key: 'highlights', label: 'Highlights' },
   { key: 'projects', label: 'Projects' },
 ]
@@ -468,11 +475,11 @@ const contactToggles = [
         </section>
 
         <!-- Certifications -->
-        {FEATURED.certificates && FEATURED.certificates.length > 0 && (
+        {earnedCertificates.length > 0 && (
           <section class="cv-section cv-block" data-cv-section="certifications">
             <h2 class="cv-heading">Certifications</h2>
             <ul class="cv-certs">
-              {FEATURED.certificates.map((cert) => (
+              {earnedCertificates.map((cert) => (
                 <li class="cv-cert-row">
                   <span class="cv-cert-name">
                     {formatCertificateTitle(cert.name, cert.level)}

@@ -66,3 +66,16 @@ export const PAGES = {
     description: 'Notes on design systems, the web, and building things.',
   },
 }
+
+/**
+ * Blog comments powered by Giscus (https://giscus.app).
+ * Enable GitHub Discussions on your repo, install the Giscus app, then fill in
+ * `repoId` and `categoryId` below. Comments stay hidden in production until set.
+ */
+export const GISCUS = {
+  repo: 'trunganh2810/congacaulong',
+  repoId: 'R_kgDOWe5OKg',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOWe5OKs4DOTjD',
+  theme: 'noborder_light',
+}
